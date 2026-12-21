@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="amm-title">
+  <title id="amm-title">Angular Migration Monster</title>
+  <defs>
+    <linearGradient id="amm-g" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#FF2A55"/><stop offset="0.5" stop-color="#E0115F"/><stop offset="1" stop-color="#8A2BE2"/></linearGradient>
+    <clipPath id="amm-mouth"><path d="M78 154 H178 L170 186 L128 208 L86 186 Z"/></clipPath>
+  </defs>
+  <path d="M128 24 L226 59 L211 188 L128 236 L45 188 L30 59 Z" fill="url(#amm-g)"/>
+  <path d="M74 84 L128 98 L182 84 L182 94 L128 110 L74 94 Z" fill="#FFFFFF"/>
+  <circle cx="128" cy="124" r="26" fill="#FFFFFF"/>
+  <circle cx="134" cy="128" r="12" fill="#1A0B14"/>
+  <circle cx="138" cy="124" r="4" fill="#FFFFFF"/>
+  <path d="M78 154 H178 L170 186 L128 208 L86 186 Z" fill="#1A0B14"/>
+  <g clip-path="url(#amm-mouth)" fill="#FFFFFF">
+    <path d="M88 212 L98 184 L108 212 Z"/><path d="M108 212 L118 176 L128 212 Z"/>
+    <path d="M128 212 L139 168 L150 212 Z"/><path d="M150 212 L161 160 L172 212 Z"/>
+  </g>
+</svg>

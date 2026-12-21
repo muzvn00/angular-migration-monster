@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.svg" alt="Angular Migration Monster logo" width="160">
+
 # Angular Migration Monster
 
 **Stuck on an old Angular? Upgrade it safely, one major at a time.**
@@ -98,6 +100,7 @@ templates/               plan, log, report
 data/                    versions.json, update-guide.json, hops.json (generated)
 scripts/                 detect, baseline, plan, deps-check, verify, coverage, report, refresh-data, selftest
 evals/                   evals.json and static fixtures
+assets/                  logo files
 ```
 
 </details>
