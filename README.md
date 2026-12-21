@@ -1,18 +1,16 @@
-# angular-migration-monster
+<div align="center">
 
-An Agent Skill that upgrades Angular projects safely: from AngularJS 1.x or any Angular 2+ version to any newer version, one major at a time, with official tools, recorded baselines, a verification gate per hop and resumable state.
+# Angular Migration Monster
 
-It does not write new features. For how new Angular code should look, use the official `angular-developer` skill.
+**Stuck on an old Angular? Upgrade it safely, one major at a time.**
 
-## What it does
+An agent skill for AngularJS 1.x and Angular 2+ projects, using official tools, with a check after every step.
 
-1. **Preflight**: clean git tree, migration branch, package manager, Node version.
-2. **Detect**: profiles the workspace (`.migration/profile.json`): versions, AngularJS, Angular CLI or Nx, builders, SSR, Material, NgRx, federation, i18n, lint and test tools, code metrics, risk score.
-3. **Baseline**: runs install, type-check, build, tests, lint, e2e and an SSR render before any change.
-4. **Plan**: one hop per major (there is no Angular 3), Node/TypeScript per hop, ordered commands, automatic migrations, checklist from the official update guide data, third-party blockers. Stops for approval.
-5. **Execute**: `ng update` / `nx migrate` with `--create-commits`, ecosystem packages in order, manual items from the hop file, gate (`verify.mjs`) and checklist coverage (`coverage.mjs`), tag per green hop.
-6. **Modernize** (opt-in): official schematics for standalone, control flow, `inject()`, signal inputs/outputs/queries, lazy routes, cleanup, OnPush and zoneless.
-7. **Report**: `MIGRATION_REPORT.md`.
+[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+[Install](#install) · [What you get](#what-you-get) · [Safety](#safety) · [Limits](#limits)
+
+</div>
 
 ## Install
 
@@ -32,6 +30,34 @@ npx skills add muzvn00/angular-migration-monster
 
 Then ask, for example: "Upgrade this project from Angular 15 to 22" or "We're on AngularJS 1.8 with a hybrid app on Angular 8, plan the migration".
 
+## What you get
+
+A plan you approve before anything changes. Excerpt from a run on the bundled Angular 15 sample:
+
+```text
+# Migration plan: Angular 15 → 22
+Status: waiting for approval. Nothing has been changed yet.
+- Hops: 7 (v15-to-v16 ... v21-to-v22)
+- Risk: 31 (low); playbook: enterprise-app
+
+### v15-to-v16
+  1. npx ng update @angular/core@16 @angular/cli@16 --create-commits
+  2. npx ng update @angular/material@16 --create-commits
+- Checklist: 44 items, 44 to resolve
+```
+
+## How it works
+
+1. **Preflight:** clean git tree, its own branch, the right Node version.
+2. **Detect:** reads your workspace and scores the risk.
+3. **Baseline:** records build, tests and lint before any change.
+4. **Plan:** one hop per major, then waits for your approval.
+5. **Execute:** runs each hop and tags it when it passes.
+6. **Modernize (optional):** standalone, control flow, signals, zoneless.
+7. **Report:** writes `MIGRATION_REPORT.md`.
+
+It upgrades projects and does not write new features. For how new Angular code should look, use the official `angular-developer` skill.
+
 ## Requirements
 
 - Node 16+ for the scripts (18+ for `refresh-data.mjs`). No npm packages.
@@ -47,7 +73,17 @@ Then ask, for example: "Upgrade this project from Angular 15 to 22" or "We're on
 - Never pushes, opens pull requests or publishes packages unless asked.
 - Version facts come from `data/` (generated from official sources) and the hop files, not from model memory. Items the build could not verify are marked `UNVERIFIED:` and are not applied automatically.
 
-## Layout
+## Limits
+
+- Gates prove install, compile, build, tests, lint, e2e and SSR render. They do not prove runtime behavior the tests do not cover.
+- Third-party compatibility comes from declared peer ranges; open-ended ranges are flagged, not proven.
+- AngularJS conversion is guided piece by piece; the skill does not rewrite AngularJS code in bulk.
+- Windows, macOS and Linux are supported by the scripts; project scripts written for one shell may need WSL or Docker.
+
+## For maintainers
+
+<details>
+<summary><b>Project layout</b></summary>
 
 ```
 SKILL.md                 workflow, golden rules, where to look
@@ -64,7 +100,10 @@ scripts/                 detect, baseline, plan, deps-check, verify, coverage, r
 evals/                   evals.json and static fixtures
 ```
 
-## Refreshing the data (maintainers)
+</details>
+
+<details>
+<summary><b>Refreshing the data</b></summary>
 
 ```
 node scripts/refresh-data.mjs            # fetches angular.dev, npm, GitHub, unpkg, nx.dev
@@ -76,10 +115,8 @@ node scripts/selftest.mjs                # offline checks
 
 Data in this version: Angular 22.3.4 latest; update guide data from angular/angular commit 620630ad (401 steps).
 
-## Limits
+</details>
 
-- Gates prove install, compile, build, tests, lint, e2e and SSR render. They do not prove runtime behavior the tests do not cover.
-- Third-party compatibility comes from declared peer ranges; open-ended ranges are flagged, not proven.
-- AngularJS conversion is guided piece by piece; the skill does not rewrite AngularJS code in bulk.
-- Windows, macOS and Linux are supported by the scripts; project scripts written for one shell may need WSL or Docker.
+## License
 
+[MIT](LICENSE)
