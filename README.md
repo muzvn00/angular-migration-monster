@@ -117,6 +117,10 @@ Data in this version: Angular 22.3.4 latest; update guide data from angular/angu
 
 </details>
 
+## Contributing
+
+Issues and pull requests are welcome. Run `node scripts/selftest.mjs` before you open a pull request.
+
 ## License
 
 [MIT](LICENSE)
