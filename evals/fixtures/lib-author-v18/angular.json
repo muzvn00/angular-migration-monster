@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "projects": {
+    "acme-components": {
+      "projectType": "library",
+      "root": "projects/acme-components",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "project": "projects/acme-components/ng-package.json"
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma"
+        }
+      }
+    }
+  }
+}

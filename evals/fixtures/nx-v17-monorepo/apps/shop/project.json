@@ -1,0 +1,23 @@
+{
+  "name": "shop",
+  "projectType": "application",
+  "sourceRoot": "apps/shop/src",
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:application",
+      "options": {
+        "outputPath": "dist/apps/shop",
+        "tsConfig": "apps/shop/tsconfig.app.json"
+      },
+      "configurations": {
+        "production": {}
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest"
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

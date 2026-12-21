@@ -1,0 +1,2699 @@
+{
+  "generatedAt": "2026-12-21T16:25:51.665Z",
+  "note": "generated.* is rebuilt by scripts/refresh-data.mjs. curated.* is hand-maintained and kept on refresh.",
+  "hops": {
+    "v2-to-v4": {
+      "from": 2,
+      "to": 4,
+      "generated": {
+        "requirements": {
+          "node": "^6.9.0 || ^8.9.0",
+          "typescript": ">=2.1.6 <2.5.0",
+          "rxjs": "^5.0.1",
+          "zonejs": "^0.8.4",
+          "tslib": null,
+          "nodeEnginesNpm": null,
+          "typescriptPeerNpm": "^2.0.2",
+          "cli": "1.4.x"
+        },
+        "targetVersions": {
+          "core": "4.4.7",
+          "cli": null,
+          "material": null,
+          "ngrxStore": "4.1.1"
+        },
+        "nx": [],
+        "commands": [
+          {
+            "kind": "install",
+            "note": "Before Angular CLI 6 there is no ng update. Install the Angular packages your project already uses at the new version, as the update guide shows.",
+            "command": "<pm add> @angular/{animations,common,compiler,compiler-cli,core,forms,http,platform-browser,platform-browser-dynamic,platform-server,router}@^4.0.0 typescript@'>=2.1.0 <2.4.0'"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [],
+          "@schematics/angular (via @angular/cli)": [],
+          "@angular/material": [],
+          "@ngrx/store": []
+        },
+        "updateGuide": {
+          "before": [
+            "Extends OnInit",
+            "Deep Imports",
+            "invokeElementMethod",
+            "DefaultIterableDiffer"
+          ],
+          "during": [
+            "Non Animations Module",
+            "Native Form Validation",
+            "RootRenderer",
+            "downgradeInjectable",
+            "Animations Tests"
+          ],
+          "after": [
+            "Template Tag",
+            "OpaqueToken",
+            "DifferFactory",
+            "ErrorHandler Parameter",
+            "ngProbeToken",
+            "TrackByFn",
+            "Dynamic ngUpgrade",
+            "Animations in Core",
+            "ngOutletContext",
+            "collectionChangeRecord",
+            "Renderer",
+            "Router Query Params"
+          ]
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v4-to-v5": {
+      "from": 4,
+      "to": 5,
+      "generated": {
+        "requirements": {
+          "node": "^6.9.0 || ^8.9.0",
+          "typescript": ">=2.4.2 <2.7.0",
+          "rxjs": "^5.5.0",
+          "zonejs": "^0.8.4",
+          "tslib": null,
+          "nodeEnginesNpm": null,
+          "typescriptPeerNpm": ">=2.4.2 <2.7",
+          "cli": "1.6.x || 1.7.x"
+        },
+        "targetVersions": {
+          "core": "5.2.11",
+          "cli": null,
+          "material": "5.2.5",
+          "ngrxStore": "5.2.0"
+        },
+        "nx": [],
+        "commands": [
+          {
+            "kind": "install",
+            "note": "Before Angular CLI 6 there is no ng update. Install the Angular packages your project already uses at the new version, as the update guide shows.",
+            "command": "<pm add> @angular/{animations,common,compiler,compiler-cli,core,forms,http,platform-browser,platform-browser-dynamic,platform-server,router}@^5.0.0 typescript@2.4.2 rxjs@^5.5.2"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [],
+          "@schematics/angular (via @angular/cli)": [],
+          "@angular/material": [],
+          "@ngrx/store": []
+        },
+        "updateGuide": {
+          "before": [
+            "DefaultIterableDiffer",
+            "Template Tag",
+            "OpaqueToken",
+            "DifferFactory",
+            "ErrorHandler Parameter",
+            "ngProbeToken",
+            "TrackByFn",
+            "Dynamic ngUpgrade",
+            "Animations in Core",
+            "ngOutletContext",
+            "collectionChangeRecord",
+            "Renderer",
+            "Router Query Params"
+          ],
+          "during": [
+            "i18n Pipe Change",
+            "gendir"
+          ],
+          "after": [
+            "Http",
+            "DOCUMENT in @angular/platform-browser",
+            "ReflectiveInjector",
+            "Whitespace"
+          ]
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v5-to-v6": {
+      "from": 5,
+      "to": 6,
+      "generated": {
+        "requirements": {
+          "node": "^8.9.0",
+          "typescript": ">=2.7.2 <3.0.0",
+          "rxjs": "^6.0.0",
+          "zonejs": "~0.8.26",
+          "tslib": null,
+          "nodeEnginesNpm": null,
+          "typescriptPeerNpm": ">=2.7.2 <2.10",
+          "cli": "6.2.9"
+        },
+        "targetVersions": {
+          "core": "6.1.10",
+          "cli": "6.2.9",
+          "material": "6.4.7",
+          "ngrxStore": "6.1.2"
+        },
+        "nx": [],
+        "commands": [
+          {
+            "kind": "ng-update",
+            "command": "ng update @angular/core@6 @angular/cli@6"
+          },
+          {
+            "kind": "ng-update",
+            "when": "material",
+            "command": "ng update @angular/material@6"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [],
+          "@schematics/angular (via @angular/cli)": [],
+          "@angular/material": [
+            {
+              "name": "migration-01",
+              "version": "6.0.0-rc.12",
+              "optional": false,
+              "description": "Updates Angular Material from v5 to v6"
+            }
+          ],
+          "@ngrx/store": []
+        },
+        "updateGuide": {
+          "before": [
+            "Dynamic ngUpgrade",
+            "Animations in Core",
+            "ngOutletContext",
+            "collectionChangeRecord",
+            "Renderer",
+            "Router Query Params",
+            "Http",
+            "DOCUMENT in @angular/platform-browser",
+            "ReflectiveInjector",
+            "Whitespace"
+          ],
+          "during": [
+            "node 8",
+            "Update to CLI v6@600",
+            "Update to CLI v6@600",
+            "cli v6 scripts",
+            "Update to Angular v6@600",
+            "Update to Angular v6@600",
+            "forms v6",
+            "animations timing",
+            "ngModelChange order",
+            "Update Dependencies for v6@600",
+            "Update Dependencies for v6@600",
+            "strictPropertyInitializer"
+          ],
+          "after": [
+            "ngModel on form control",
+            "update to RxJS 6",
+            "remove rxjs-compat"
+          ]
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v6-to-v7": {
+      "from": 6,
+      "to": 7,
+      "generated": {
+        "requirements": {
+          "node": "^8.9.0 || ^10.9.0",
+          "typescript": ">=3.1.3 <3.3.0",
+          "rxjs": "^6.0.0",
+          "zonejs": "~0.8.26",
+          "tslib": null,
+          "nodeEnginesNpm": null,
+          "typescriptPeerNpm": ">=3.1.1 <3.3",
+          "cli": "7.3.10"
+        },
+        "targetVersions": {
+          "core": "7.2.16",
+          "cli": "7.3.10",
+          "material": "7.3.7",
+          "ngrxStore": "7.4.0"
+        },
+        "nx": [],
+        "commands": [
+          {
+            "kind": "ng-update",
+            "command": "ng update @angular/core@7 @angular/cli@7"
+          },
+          {
+            "kind": "ng-update",
+            "when": "material",
+            "command": "ng update @angular/material@7"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [],
+          "@schematics/angular (via @angular/cli)": [
+            {
+              "name": "migration-02",
+              "version": "7.0.0-beta.0",
+              "optional": false,
+              "description": "Update an Angular CLI project to version 7."
+            },
+            {
+              "name": "migration-03",
+              "version": "7.0.0-rc.0",
+              "optional": false,
+              "description": "Update an Angular CLI project to version 7."
+            },
+            {
+              "name": "migration-04",
+              "version": "7.1.0-beta.0",
+              "optional": false,
+              "description": "Update an Angular CLI project to version 7."
+            },
+            {
+              "name": "migration-05",
+              "version": "7.0.4",
+              "optional": false,
+              "description": "Update an Angular CLI project to version 7."
+            },
+            {
+              "name": "migration-06",
+              "version": "7.0.3",
+              "optional": false,
+              "description": "Update an Angular CLI project to version 7."
+            }
+          ],
+          "@angular/material": [
+            {
+              "name": "migration-v7",
+              "version": "7",
+              "optional": false,
+              "description": "Updates Angular Material to v7"
+            }
+          ],
+          "@ngrx/store": []
+        },
+        "updateGuide": {
+          "before": [
+            "Renderer",
+            "Http",
+            "ngModel on form control",
+            "update to RxJS 6",
+            "remove rxjs-compat"
+          ],
+          "during": [
+            "TypeScript 3.1",
+            "Node 10",
+            "v7 update@700",
+            "v7 update@700",
+            "v7 material update@700",
+            "v7 material update@700",
+            "v7 material changes"
+          ],
+          "after": [
+            "use files instead of versionedFiles",
+            "v7 material deprecations"
+          ]
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v7-to-v8": {
+      "from": 7,
+      "to": 8,
+      "generated": {
+        "requirements": {
+          "node": "^10.9.0",
+          "typescript": ">=3.4.2 <3.6.0",
+          "rxjs": "^6.4.0",
+          "zonejs": "~0.9.1",
+          "tslib": null,
+          "nodeEnginesNpm": null,
+          "typescriptPeerNpm": ">=3.4 <3.6",
+          "cli": "8.3.29"
+        },
+        "targetVersions": {
+          "core": "8.2.14",
+          "cli": "8.3.29",
+          "material": "8.2.3",
+          "ngrxStore": "8.6.1"
+        },
+        "nx": [
+          {
+            "angular": "^8.0.0",
+            "nxRecommended": "8.12.2",
+            "nxRange": ">=8.7.0 <=8.12.2"
+          }
+        ],
+        "commands": [
+          {
+            "kind": "ng-update",
+            "command": "ng update @angular/core@8 @angular/cli@8"
+          },
+          {
+            "kind": "ng-update",
+            "when": "material",
+            "command": "ng update @angular/material@8"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [
+            {
+              "name": "migration-v8-move-document",
+              "version": "8-beta",
+              "optional": false,
+              "description": "Migrates DOCUMENT Injection token from platform-browser imports to common import"
+            },
+            {
+              "name": "migration-v8-static-queries",
+              "version": "8-beta",
+              "optional": false,
+              "description": "Migrates ViewChild and ContentChild to explicit query timing"
+            },
+            {
+              "name": "migration-v8-template-local-variables",
+              "version": "8-beta",
+              "optional": false,
+              "description": "Warns developers if values are assigned to template variables"
+            }
+          ],
+          "@schematics/angular (via @angular/cli)": [
+            {
+              "name": "migration-07",
+              "version": "8.0.0-beta.12",
+              "optional": false,
+              "description": "Update an Angular CLI project to version 8."
+            },
+            {
+              "name": "migration-08",
+              "version": "8.0.0-beta.14",
+              "optional": false,
+              "description": "Update an Angular CLI project to version 8."
+            }
+          ],
+          "@angular/material": [
+            {
+              "name": "migration-v8",
+              "version": "8-beta",
+              "optional": false,
+              "description": "Updates Angular Material to v8"
+            }
+          ],
+          "@ngrx/store": [
+            {
+              "name": "ngrx-store-migration-02",
+              "version": "8-beta",
+              "optional": false,
+              "description": "The road to v8 beta"
+            },
+            {
+              "name": "ngrx-store-migration-03",
+              "version": "8-rc.1",
+              "optional": false,
+              "description": "The road to v8 RC"
+            }
+          ]
+        },
+        "updateGuide": {
+          "before": [
+            "Renderer",
+            "Http",
+            "remove rxjs-compat",
+            "use files instead of versionedFiles",
+            "v7 material deprecations"
+          ],
+          "during": [
+            "v8 update@800",
+            "v8 update@800",
+            "use ::ng-deep instead of /deep/",
+            "TypeScript 3.4",
+            "node 10",
+            "Differential Loading",
+            "CLI Telemetry",
+            "static query timing",
+            "v8 material update@800",
+            "v8 material update@800",
+            "node-sass",
+            "schematics async"
+          ],
+          "after": [
+            "deep imports",
+            "new loadChildren",
+            "platform deprecated",
+            "wtf",
+            "es5browser"
+          ]
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v8-to-v9": {
+      "from": 8,
+      "to": 9,
+      "generated": {
+        "requirements": {
+          "node": "^10.13.0 || ^12.11.0",
+          "typescript": ">=3.6.0 <3.9.0",
+          "rxjs": "^6.5.3",
+          "zonejs": "~0.10.3",
+          "tslib": "^1.10.0",
+          "nodeEnginesNpm": null,
+          "typescriptPeerNpm": ">=3.6 <3.9",
+          "cli": "9.1.15"
+        },
+        "targetVersions": {
+          "core": "9.1.13",
+          "cli": "9.1.15",
+          "material": "9.2.4",
+          "ngrxStore": "9.2.1"
+        },
+        "nx": [
+          {
+            "angular": "^9.0.0",
+            "nxRecommended": "9.6.0",
+            "nxRange": ">=8.12.4 <=9.6.0"
+          }
+        ],
+        "commands": [
+          {
+            "kind": "ng-update",
+            "command": "ng update @angular/core@9 @angular/cli@9 --create-commits"
+          },
+          {
+            "kind": "ng-update",
+            "when": "material",
+            "command": "ng update @angular/material@9 --create-commits"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [
+            {
+              "name": "migration-v9-renderer-to-renderer2",
+              "version": "9.0.0-beta",
+              "optional": false,
+              "description": "Renderer to Renderer2 migration. As of Angular 9, the Renderer class is no longer available. Renderer2 should be used instead. Read more about this here: https://v9.angular.io/guide/migration-renderer"
+            },
+            {
+              "name": "migration-v9-missing-injectable",
+              "version": "9.0.0-beta",
+              "optional": false,
+              "description": "Missing @Injectable and incomplete provider definition migration. In Angular 9, enforcement of @Injectable decorators for DI is a bit stricter and incomplete provider definitions behave differently. Read more about this here: https://v9.angular.io/guide/migration-injectable"
+            },
+            {
+              "name": "migration-v9-undecorated-classes-with-di",
+              "version": "9.0.0-beta",
+              "optional": false,
+              "description": "Undecorated classes with DI migration. As of Angular 9, it is no longer supported to use Angular DI on a class that does not have an Angular decorator. Read more about this here: https://v9.angular.io/guide/migration-undecorated-classes"
+            },
+            {
+              "name": "migration-v9-undecorated-classes-with-decorated-fields",
+              "version": "9.0.0-beta",
+              "optional": false,
+              "description": "Undecorated classes with decorated fields migration. As of Angular 9, it is no longer supported to have Angular field decorators on a class that does not have an Angular decorator. Read more about this here: https://v9.angular.io/guide/migration-undecorated-classes"
+            },
+            {
+              "name": "migration-v9-dynamic-queries",
+              "version": "9-beta",
+              "optional": false,
+              "description": "Static flag migration. Removes the `static` flag from dynamic queries. As of Angular 9, the \"static\" flag defaults to false and is no longer required for your view and content queries. Read more about this here: https://v9.angular.io/guide/migration-dynamic-flag"
+            },
+            {
+              "name": "migration-v9-module-with-providers",
+              "version": "9.0.0-beta",
+              "optional": false,
+              "description": "ModuleWithProviders migration. In Angular 9, the ModuleWithProviders type without a generic has been deprecated. This migration adds the generic where it is missing. Read more about this here: https://v9.angular.io/guide/migration-module-with-providers"
+            }
+          ],
+          "@schematics/angular (via @angular/cli)": [
+            {
+              "name": "workspace-version-9",
+              "version": "9.0.0-beta.0",
+              "optional": false,
+              "description": "Angular Workspace migration. Update an Angular CLI workspace to version 9."
+            },
+            {
+              "name": "lazy-loading-syntax",
+              "version": "9.0.0-next.6",
+              "optional": false,
+              "description": "Lazy loading syntax migration. Update lazy loading syntax to use dynamic imports."
+            },
+            {
+              "name": "schematic-options-9",
+              "version": "9.0.2",
+              "optional": false,
+              "description": "Replace deprecated 'styleext' and 'spec' Angular schematic options."
+            }
+          ],
+          "@angular/material": [
+            {
+              "name": "migration-v9",
+              "version": "9.0.0-0",
+              "optional": false,
+              "description": "Updates Angular Material to v9"
+            }
+          ],
+          "@ngrx/store": []
+        },
+        "updateGuide": {
+          "before": [
+            "Renderer",
+            "deep imports",
+            "new loadChildren",
+            "platform deprecated",
+            "wtf",
+            "es5browser"
+          ],
+          "during": [
+            "node 10.13",
+            "cli v8 latest@900",
+            "cli v8 latest@900",
+            "create commits",
+            "ng update v9@900",
+            "ng update v9@900",
+            "typescript 3.8",
+            "update @angular/material@900",
+            "update @angular/material@900",
+            "update @nguniversal/hapi-engine@900",
+            "update @nguniversal/hapi-engine@900",
+            "dependencies update",
+            "ivy update",
+            "stylesUpdate",
+            "ModuleWithProviders",
+            "ngForm selector",
+            "typings compilation",
+            "express-universal-server"
+          ],
+          "after": [
+            "debug",
+            "ivy i18n",
+            "entryComponents",
+            "testbed-get",
+            "$localize",
+            "classes-without-decorators",
+            "injectable-definitions"
+          ]
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v9-to-v10": {
+      "from": 9,
+      "to": 10,
+      "generated": {
+        "requirements": {
+          "node": "^10.13.0 || ^12.11.0",
+          "typescript": ">=3.9.0 <4.1.0",
+          "rxjs": "^6.5.3",
+          "zonejs": "~0.10.3",
+          "tslib": null,
+          "nodeEnginesNpm": null,
+          "typescriptPeerNpm": ">=3.9 <4.1",
+          "cli": "10.2.4"
+        },
+        "targetVersions": {
+          "core": "10.2.5",
+          "cli": "10.2.4",
+          "material": "10.2.7",
+          "ngrxStore": "10.1.2"
+        },
+        "nx": [
+          {
+            "angular": "^10.0.0",
+            "nxRecommended": "10.4.15",
+            "nxRange": ">=9.7.0 <=10.4.15"
+          }
+        ],
+        "commands": [
+          {
+            "kind": "ng-update",
+            "command": "ng update @angular/core@10 @angular/cli@10 --create-commits"
+          },
+          {
+            "kind": "ng-update",
+            "when": "material",
+            "command": "ng update @angular/material@10 --create-commits"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [
+            {
+              "name": "migration-v10-missing-injectable",
+              "version": "10.0.0-beta",
+              "optional": false,
+              "description": "Missing @Injectable and incomplete provider definition migration. As of Angular 9, enforcement of @Injectable decorators for DI is a bit stricter and incomplete provider definitions behave differently. Read more about this here: https://v9.angular.io/guide/migration-injectable"
+            },
+            {
+              "name": "migration-v10-module-with-providers",
+              "version": "10.0.0-beta",
+              "optional": false,
+              "description": "ModuleWithProviders migration. As of Angular 10, the ModuleWithProviders type requires a generic. This migration adds the generic where it is missing. Read more about this here: https://v10.angular.io/guide/migration-module-with-providers"
+            },
+            {
+              "name": "migration-v10-undecorated-classes-with-decorated-fields",
+              "version": "10.0.0-beta",
+              "optional": false,
+              "description": "Undecorated classes with Angular features migration. In version 10, classes that use Angular features and do not have an Angular decorator are no longer supported. Read more about this here: https://v10.angular.io/guide/migration-undecorated-classes"
+            }
+          ],
+          "@schematics/angular (via @angular/cli)": [
+            {
+              "name": "tslint-version-6",
+              "version": "10.0.0-beta.0",
+              "optional": false,
+              "description": "Update tslint to version 6 and adjust rules to maintain existing behavior."
+            },
+            {
+              "name": "rename-browserslist-config",
+              "version": "10.0.0-beta.0",
+              "optional": false,
+              "description": "Update Browserslist configuration file name to '.browserslistrc' from deprecated 'browserslist'."
+            },
+            {
+              "name": "remove-es5-browser-support-option",
+              "version": "10.0.0-beta.2",
+              "optional": false,
+              "description": "Remove deprecated 'es5BrowserSupport' browser builder option. The inclusion for ES5 polyfills will be determined from the browsers listed in the browserslist configuration."
+            },
+            {
+              "name": "schematic-options-10",
+              "version": "10.0.0-beta.2",
+              "optional": false,
+              "description": "Replace deprecated and removed 'styleext' and 'spec' Angular schematic options with 'style' and 'skipTests', respectively."
+            },
+            {
+              "name": "update-angular-config",
+              "version": "10.0.0-beta.6",
+              "optional": false,
+              "description": "Remove deprecated options from 'angular.json' that are no longer present in v10."
+            },
+            {
+              "name": "tslint-add-deprecation-rule",
+              "version": "10.0.0-beta.7",
+              "optional": false,
+              "description": "Add the tslint deprecation rule to tslint JSON configuration files."
+            },
+            {
+              "name": "update-libraries-tslib",
+              "version": "10.0.0-beta.7",
+              "optional": false,
+              "description": "Update library projects to use tslib version 2 as a direct dependency. Read more about this here: https://v10.angular.io/guide/migration-update-libraries-tslib"
+            },
+            {
+              "name": "update-workspace-dependencies",
+              "version": "10.0.0-rc.2",
+              "optional": false,
+              "description": "Update workspace dependencies to match a new v10 project."
+            },
+            {
+              "name": "update-module-and-target-compiler-options",
+              "version": "10.0.1",
+              "optional": false,
+              "description": "Update 'module' and 'target' TypeScript compiler options. Read more about this here: https://v10.angular.io/guide/migration-update-module-and-target-compiler-options"
+            },
+            {
+              "name": "remove-solution-style-tsconfig",
+              "version": "10.1.0-next.5",
+              "optional": false,
+              "description": "Removing \"Solution Style\" TypeScript configuration file support."
+            }
+          ],
+          "@angular/material": [
+            {
+              "name": "migration-v10",
+              "version": "10.0.0-0",
+              "optional": false,
+              "description": "Updates Angular Material to v10"
+            }
+          ],
+          "@ngrx/store": []
+        },
+        "updateGuide": {
+          "before": [
+            "debug",
+            "ivy i18n",
+            "entryComponents",
+            "testbed-get",
+            "$localize",
+            "classes-without-decorators",
+            "injectable-definitions"
+          ],
+          "during": [
+            "v10 Node.js 12",
+            "ng update v10",
+            "update @angular/material@1000",
+            "browserlist",
+            "v10-versions",
+            "styleext",
+            "closure-jsdoc-comments",
+            "forms-number-input",
+            "forms-length-input",
+            "esm5-bundles",
+            "console-errors",
+            "router-resolver-empty",
+            "sw-vary-headers",
+            "expression-changed-after-checked-new",
+            "property-binding-change-detection",
+            "day-periods-crossing-midnight",
+            "urlmatcher-null",
+            "v10-more-details"
+          ],
+          "after": []
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v10-to-v11": {
+      "from": 10,
+      "to": 11,
+      "generated": {
+        "requirements": {
+          "node": "^10.13.0 || ^12.11.0",
+          "typescript": ">=4.0.0 <4.2.0",
+          "rxjs": "^6.5.3",
+          "zonejs": "^0.10.2 || ^0.11.3",
+          "tslib": null,
+          "nodeEnginesNpm": null,
+          "typescriptPeerNpm": ">=4.0 <4.2",
+          "cli": "11.2.19"
+        },
+        "targetVersions": {
+          "core": "11.2.14",
+          "cli": "11.2.19",
+          "material": "11.2.13",
+          "ngrxStore": "11.1.1"
+        },
+        "nx": [
+          {
+            "angular": "^11.0.0",
+            "nxRecommended": "12.2.0",
+            "nxRange": ">=11.0.0 <=12.2.0"
+          }
+        ],
+        "commands": [
+          {
+            "kind": "ng-update",
+            "command": "ng update @angular/core@11 @angular/cli@11 --create-commits"
+          },
+          {
+            "kind": "ng-update",
+            "when": "material",
+            "command": "ng update @angular/material@11 --create-commits"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [
+            {
+              "name": "migration-v11-navigation-extras-omissions",
+              "version": "11.0.0-beta",
+              "optional": false,
+              "description": "NavigationExtras omissions migration. In version 11, some unsupported properties were omitted from the `extras` parameter of the `Router.navigateByUrl` and `Router.createUrlTree` methods."
+            },
+            {
+              "name": "migration-v11-router-relative-link-resolution-default",
+              "version": "11.0.0-beta",
+              "optional": false,
+              "description": "The default value for `relativeLinkResolution` is changing from 'legacy' to 'corrected'. This migration updates `RouterModule` configurations that use the default value to now specifically use 'legacy' to prevent breakages when updating."
+            },
+            {
+              "name": "migration-v11-abstract-control-parent",
+              "version": "11.0.0-beta",
+              "optional": false,
+              "description": "In Angular version 11, the type of `AbstractControl.parent` can be `null` to reflect the runtime value more accurately. This migration automatically adds non-null assertions to existing accesses of the `parent` property on types like `FormControl`, `FormArray` and `FormGroup`."
+            },
+            {
+              "name": "migration-v11-native-view-encapsulation",
+              "version": "11.0.0-beta",
+              "optional": false,
+              "description": "ViewEncapsulation.Native has been removed as of Angular version 11. This migration replaces any usages with ViewEncapsulation.ShadowDom."
+            },
+            {
+              "name": "migration-v11-wait-for-async",
+              "version": "11.0.0-beta",
+              "optional": false,
+              "description": "`async` to `waitForAsync` migration. The `async` testing function has been renamed to `waitForAsync` to avoid confusion with the native `async` keyword."
+            },
+            {
+              "name": "migration-v11-router-preserve-query-params",
+              "version": "11.0.0-beta",
+              "optional": false,
+              "description": "NavigationExtras.preserveQueryParams has been removed as of Angular version 11. This migration replaces any usages with the appropriate assignment of the queryParamsHandling key."
+            },
+            {
+              "name": "migration-v11-router-initial-navigation-options",
+              "version": "11.0.0-beta",
+              "optional": false,
+              "description": "Updates the `initialNavigation` property for `RouterModule.forRoot`."
+            },
+            {
+              "name": "migration-v11.1-can-activate-with-redirect-to",
+              "version": "11.1.0-beta",
+              "optional": false,
+              "description": "Removes `canActivate` from a `Route` config when `redirectTo` is also present"
+            }
+          ],
+          "@schematics/angular (via @angular/cli)": [
+            {
+              "name": "replace-ng-packagr-builder",
+              "version": "11.0.0-next.0",
+              "optional": false,
+              "description": "Replace deprecated library builder '@angular-devkit/build-ng-packagr'."
+            },
+            {
+              "name": "add-declaration-map-compiler-option",
+              "version": "11.0.0-next.2",
+              "optional": false,
+              "description": "Add 'declarationMap' compiler options for non production library builds."
+            },
+            {
+              "name": "update-angular-config-v11",
+              "version": "11.0.0-next.8",
+              "optional": false,
+              "description": "Remove deprecated options from 'angular.json' that are no longer present in v11."
+            },
+            {
+              "name": "update-workspace-dependencies-v11",
+              "version": "11.0.0",
+              "optional": false,
+              "description": "Update workspace dependencies to match a new v11 project."
+            }
+          ],
+          "@angular/material": [
+            {
+              "name": "migration-v11",
+              "version": "11.0.0-0",
+              "optional": false,
+              "description": "Updates Angular Material to v11"
+            }
+          ],
+          "@ngrx/store": []
+        },
+        "updateGuide": {
+          "before": [],
+          "during": [
+            "universal-baseurl",
+            "v11 ng update",
+            "update @angular/material@1100",
+            "v11 versions",
+            "v11 browser support",
+            "webpack5 optin",
+            "ng new strict prompt",
+            "v11 router relativeLinkResolution",
+            "router initialNavigation",
+            "routerlink preserveQueryParams",
+            "routerlink queryParams typing",
+            "viewencapsulation native removed",
+            "ICU expressions typechecked",
+            "forms validators asyncValidators typing",
+            "forms AbstractFormControl",
+            "platform-webworker",
+            "v11 slice pipe typing",
+            "v11 keyvalue typing",
+            "v11 number pipe typing",
+            "v11 date pipe typing",
+            "v11 datetime rounding",
+            "v11 async pipe typing",
+            "v11 case pipe update",
+            "v11 router NavigationExtras typing",
+            "v11 TestBed.overrideProvider",
+            "v11 router RouteReuseStrategy",
+            "v11 locale data readonly",
+            "v11 CollectionChangeRecord",
+            "v11 forms async validators"
+          ],
+          "after": []
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v11-to-v12": {
+      "from": 11,
+      "to": 12,
+      "generated": {
+        "requirements": {
+          "node": "^12.14.0 || ^14.15.0",
+          "typescript": ">=4.2.3 <4.4.0",
+          "rxjs": "^6.5.3 || ^7.0.0",
+          "zonejs": "~0.11.4",
+          "tslib": null,
+          "nodeEnginesNpm": "^12.14.1 || >=14.0.0",
+          "typescriptPeerNpm": ">=4.2.3 <4.4",
+          "cli": "12.2.18"
+        },
+        "targetVersions": {
+          "core": "12.2.17",
+          "cli": "12.2.18",
+          "material": "12.2.13",
+          "ngrxStore": "12.5.1"
+        },
+        "nx": [
+          {
+            "angular": "^12.0.0",
+            "nxRecommended": "13.1.4",
+            "nxRange": ">=12.3.0 <=13.1.4"
+          }
+        ],
+        "commands": [
+          {
+            "kind": "ng-update",
+            "command": "ng update @angular/core@12 @angular/cli@12 --create-commits"
+          },
+          {
+            "kind": "ng-update",
+            "when": "material",
+            "command": "ng update @angular/material@12 --create-commits"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [
+            {
+              "name": "migration-v12-activated-route-snapshot-fragment",
+              "version": "12.0.0-beta",
+              "optional": false,
+              "description": "In Angular version 12, the type of ActivatedRouteSnapshot.fragment is nullable. This migration automatically adds non-null assertions to it."
+            },
+            {
+              "name": "migration-v12-xhr-factory",
+              "version": "12.0.0-next.6",
+              "optional": false,
+              "description": "`XhrFactory` has been moved from `@angular/common/http` to `@angular/common`."
+            },
+            {
+              "name": "migration-v12-deep-shadow-piercing-selector",
+              "version": "12.0.2",
+              "optional": false,
+              "description": "Automatically migrates shadow-piercing selector from `/deep/` to the recommended alternative `::ng-deep`."
+            }
+          ],
+          "@schematics/angular (via @angular/cli)": [
+            {
+              "name": "update-angular-config-v12",
+              "version": "12.0.0-next.0",
+              "optional": false,
+              "description": "Remove deprecated options from 'angular.json' that are no longer present in v12."
+            },
+            {
+              "name": "update-zonejs",
+              "version": "12.0.0-next.1",
+              "optional": false,
+              "description": "Update 'zone.js' to version 0.11.x. Read more about this here: https://github.com/angular/angular/blob/master/packages/zone.js/CHANGELOG.md#breaking-changes-since-zonejs-v0111"
+            },
+            {
+              "name": "remove-emit-decorator-metadata",
+              "version": "12.0.0-next.2",
+              "optional": false,
+              "description": "Remove 'emitDecoratorMetadata' TypeScript compiler option. Decorator metadata is no longer needed by Angular. Read more about this here: https://www.typescriptlang.org/docs/handbook/decorators.html#metadata"
+            },
+            {
+              "name": "lazy-loading-string-syntax",
+              "version": "12.0.0-next.4",
+              "optional": false,
+              "description": "Lazy loading syntax migration. Update lazy loading string syntax to use dynamic imports."
+            },
+            {
+              "name": "remove-deprecated-i18n-options",
+              "version": "12.0.0-next.7",
+              "optional": false,
+              "description": "Remove deprecated ViewEngine-based i18n build and extract options. Options present in the configuration will be converted to use non-deprecated options."
+            },
+            {
+              "name": "update-web-workers-webpack-5",
+              "version": "12.0.0-next.7",
+              "optional": false,
+              "description": "Updates Web Worker consumer usage to use the new syntax supported directly by Webpack 5."
+            },
+            {
+              "name": "schematic-options-12",
+              "version": "12.0.1",
+              "optional": false,
+              "description": "Remove invalid 'skipTests' option in '@schematics/angular:module' Angular schematic options."
+            },
+            {
+              "name": "replace-deprecated-prod-flag",
+              "version": "12.1.0",
+              "optional": false,
+              "description": "Replace the deprecated '--prod' in package.json scripts."
+            }
+          ],
+          "@angular/material": [
+            {
+              "name": "migration-v12",
+              "version": "12.0.0-0",
+              "optional": false,
+              "description": "Updates Angular Material to v12"
+            }
+          ],
+          "@ngrx/store": []
+        },
+        "updateGuide": {
+          "before": [],
+          "during": [
+            "v12 ng update",
+            "update @angular/material@1200",
+            "v12 versions",
+            "v12 browser support",
+            "v12 minimum  Node.js version",
+            "v12 `XhrFactory` relocation",
+            "v12 i18n message ids",
+            "v12 deprecates `emitDistinctChangesOnly`",
+            "v12 prod by default",
+            "v12 min and max form attributes",
+            "v12 `emitEvent` in `FormArray` and `FormGroup`",
+            "v12 zone.js minimum version",
+            "v12 `HttpParams` method params update",
+            "v12 `routerLinkActiveOptions`",
+            "v12 `APP_INITIALIZER` callback types",
+            "v12 fragment typings",
+            "v12 `ng.getDirectives`",
+            "v12 `optimization.styles.inlineCritical`"
+          ],
+          "after": []
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v12-to-v13": {
+      "from": 12,
+      "to": 13,
+      "generated": {
+        "requirements": {
+          "node": "^12.20.0 || ^14.15.0 || ^16.10.0",
+          "typescript": ">=4.4.3 <4.7.0",
+          "rxjs": "^6.5.3 || ^7.4.0",
+          "zonejs": "~0.11.4",
+          "tslib": null,
+          "nodeEnginesNpm": "^12.20.0 || ^14.15.0 || >=16.10.0",
+          "typescriptPeerNpm": ">=4.4.2 <4.7",
+          "cli": "13.3.11"
+        },
+        "targetVersions": {
+          "core": "13.4.0",
+          "cli": "13.3.11",
+          "material": "13.3.9",
+          "ngrxStore": "13.2.0"
+        },
+        "nx": [
+          {
+            "angular": "^13.0.0",
+            "nxRecommended": "14.1.9",
+            "nxRange": ">=13.2.0 <=14.1.9"
+          }
+        ],
+        "commands": [
+          {
+            "kind": "ng-update",
+            "command": "ng update @angular/core@13 @angular/cli@13 --create-commits"
+          },
+          {
+            "kind": "ng-update",
+            "when": "material",
+            "command": "ng update @angular/material@13 --create-commits"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [
+            {
+              "name": "migration-v13-router-link-empty-expression",
+              "version": "13.0.0-beta",
+              "optional": false,
+              "description": "Migrates `[routerLink]=\"\"` in templates to `[routerLink]=\"[]\"` because these links are likely intended to route to the current page with updated fragment/query params."
+            },
+            {
+              "name": "migration-v13-testbed-teardown",
+              "version": "13.0.0-beta",
+              "optional": false,
+              "description": "In Angular version 13, the `teardown` flag in `TestBed` will be enabled by default. This migration automatically opts out existing apps from the new teardown behavior."
+            },
+            {
+              "name": "migration-v13.1-entry-components",
+              "version": "13.1.0-beta",
+              "optional": false,
+              "description": "As of Angular version 13, `entryComponents` are no longer necessary."
+            }
+          ],
+          "@schematics/angular (via @angular/cli)": [
+            {
+              "name": "schematic-options-13",
+              "version": "13.0.0",
+              "optional": false,
+              "description": "Remove no longer valid Angular schematic options from `angular.json`."
+            },
+            {
+              "name": "update-angular-config-v13",
+              "version": "13.0.0",
+              "optional": false,
+              "description": "Remove deprecated options from 'angular.json' that are no longer present in v13."
+            },
+            {
+              "name": "update-libraries-v13",
+              "version": "13.0.0",
+              "optional": false,
+              "description": "Update library projects to be published in partial mode and removed deprecated options from ng-packagr configuration."
+            },
+            {
+              "name": "drop-ie-polyfills",
+              "version": "13.0.0",
+              "optional": false,
+              "description": "Remove polyfills required only for Internet Explorer which is no longer supported."
+            },
+            {
+              "name": "update-gitignore",
+              "version": "13.0.0",
+              "optional": false,
+              "description": "Updating '.gitignore' to include '.angular/cache'."
+            }
+          ],
+          "@angular/material": [
+            {
+              "name": "migration-v13",
+              "version": "13.0.0-0",
+              "optional": false,
+              "description": "Updates Angular Material to v13"
+            }
+          ],
+          "@ngrx/store": [
+            {
+              "name": "ngrx-store-migration-13-beta",
+              "version": "13-beta",
+              "optional": false,
+              "description": "The road to v13 beta"
+            },
+            {
+              "name": "ngrx-store-migration-13-rc",
+              "version": "13-rc.1",
+              "optional": false,
+              "description": "The road to v13 RC"
+            }
+          ]
+        },
+        "updateGuide": {
+          "before": [],
+          "during": [
+            "v13 ng update",
+            "update @angular/material@1300",
+            "TypeScript 4.4",
+            "v13 node",
+            "v13 routerLink",
+            "v13 router loadChildren",
+            "v13 service worker activated",
+            "v13 service worker available",
+            "v13 renderModuleFactory",
+            "v13 forms status",
+            "v13 router serializer",
+            "v13 host binding",
+            "v13 spy location",
+            "v13 router URL replacement",
+            "v13 removed symbols"
+          ],
+          "after": []
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v13-to-v14": {
+      "from": 13,
+      "to": 14,
+      "generated": {
+        "requirements": {
+          "node": "^14.15.0 || ^16.10.0",
+          "typescript": ">=4.6.2 <4.9.0",
+          "rxjs": "^6.5.3 || ^7.4.0",
+          "zonejs": "~0.11.4 || ~0.12.0",
+          "tslib": null,
+          "nodeEnginesNpm": "^14.15.0 || >=16.10.0",
+          "typescriptPeerNpm": ">=4.6.2 <4.9",
+          "cli": "14.2.13"
+        },
+        "targetVersions": {
+          "core": "14.3.0",
+          "cli": "14.2.13",
+          "material": "14.2.7",
+          "ngrxStore": "14.3.3"
+        },
+        "nx": [
+          {
+            "angular": "~14.2.0",
+            "nxRecommended": "~17.0.0",
+            "nxRange": ">=14.6.0 <=15.1.1 || >=15.7.0 <17.1.0"
+          },
+          {
+            "angular": "~14.1.0",
+            "nxRecommended": "~17.0.0",
+            "nxRange": ">=14.5.0 <=14.5.10 || >=15.7.0 <17.1.0"
+          },
+          {
+            "angular": "~14.0.0",
+            "nxRecommended": "~17.0.0",
+            "nxRange": ">=14.2.1 <=14.4.3 || >=15.7.0 <17.1.0"
+          }
+        ],
+        "commands": [
+          {
+            "kind": "ng-update",
+            "command": "ng update @angular/core@14 @angular/cli@14 --create-commits"
+          },
+          {
+            "kind": "ng-update",
+            "when": "material",
+            "command": "ng update @angular/material@14 --create-commits"
+          },
+          {
+            "kind": "nx-migrate",
+            "when": "nx",
+            "command": "nx migrate <nx version that supports Angular 14, see generated.nx> && <pm install> && nx migrate --run-migrations --create-commits"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [
+            {
+              "name": "migration-entry-components",
+              "version": "14.0.0-beta",
+              "optional": false,
+              "description": "As of Angular version 13, `entryComponents` are no longer necessary."
+            },
+            {
+              "name": "migration-v14-typed-forms",
+              "version": "14.0.0-beta",
+              "optional": false,
+              "description": "As of Angular version 14, Forms model classes accept a type parameter, and existing usages must be opted out to preserve backwards-compatibility."
+            },
+            {
+              "name": "migration-v14-path-match-type",
+              "version": "14.0.0-beta",
+              "optional": false,
+              "description": "In Angular version 14, the `pathMatch` property of `Routes` was updated to be a strict union of the two valid options: `'full'|'prefix'`. `Routes` and `Route` variables need an explicit type so TypeScript does not infer the property as the looser `string`."
+            }
+          ],
+          "@schematics/angular (via @angular/cli)": [
+            {
+              "name": "update-angular-packages-version-prefix",
+              "version": "14.0.0",
+              "optional": false,
+              "description": "Update Angular packages 'dependencies' and 'devDependencies' version prefix to '^' instead of '~'."
+            },
+            {
+              "name": "update-tsconfig-target",
+              "version": "14.0.0",
+              "optional": false,
+              "description": "Update TypeScript compilation target to 'ES2020'."
+            },
+            {
+              "name": "remove-show-circular-dependencies-option",
+              "version": "14.0.0",
+              "optional": false,
+              "description": "Remove 'showCircularDependencies' option from browser and server builders."
+            },
+            {
+              "name": "remove-default-project-option",
+              "version": "14.0.0",
+              "optional": false,
+              "description": "Remove 'defaultProject' option from workspace configuration. The project to use will be determined from the current working directory."
+            },
+            {
+              "name": "replace-default-collection-option",
+              "version": "14.0.0",
+              "optional": false,
+              "description": "Replace 'defaultCollection' option in workspace configuration with 'schematicCollections'."
+            },
+            {
+              "name": "update-libraries-secondary-entrypoints",
+              "version": "14.0.0",
+              "optional": false,
+              "description": "Remove 'package.json' files from library projects secondary entrypoints."
+            }
+          ],
+          "@angular/material": [
+            {
+              "name": "migration-v14",
+              "version": "14.0.0-0",
+              "optional": false,
+              "description": "Updates the Angular Material to v14"
+            }
+          ],
+          "@ngrx/store": []
+        },
+        "updateGuide": {
+          "before": [],
+          "during": [
+            "v14 ng update",
+            "update @angular/material@1400",
+            "TypeScript 4.6",
+            "v14 node",
+            "v14 strict forms",
+            "v14 aotSummaries",
+            "v14 MatVertical and Horizontal Stepper",
+            "v14 JSONP",
+            "v14 resolvers",
+            "v14 deprecate protractor entry",
+            "v14 chipInput",
+            "v14 mixinErrorState",
+            "v14 CdkStepper orientation",
+            "v14 CdkStepper and MatStepper",
+            "v14 mat-list-item-avatar",
+            "v14 MatSelectionListChange.option",
+            "v14 getHarnessLoaderForContent",
+            "v14 MatSelectionList",
+            "v14 initialNavigation",
+            "v14 Route.pathMatch",
+            "v14 stricter LoadChildrenCallback",
+            "v14 router scheduling",
+            "v14 LocationStrategy",
+            "v14 http queries",
+            "v14 AnimationDriver.getParentElement",
+            "v14 invalid config",
+            "v14 router resolver",
+            "v14 initialUrl"
+          ],
+          "after": []
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v14-to-v15": {
+      "from": 14,
+      "to": 15,
+      "generated": {
+        "requirements": {
+          "node": "^14.20.0 || ^16.13.0 || ^18.10.0",
+          "typescript": ">=4.8.2 <5.0.0",
+          "rxjs": "^6.5.3 || ^7.4.0",
+          "zonejs": "~0.11.4 || ~0.12.0 || ~0.13.0",
+          "tslib": null,
+          "nodeEnginesNpm": "^14.20.0 || ^16.13.0 || >=18.10.0",
+          "typescriptPeerNpm": ">=4.8.2 <5.0",
+          "cli": "15.2.11"
+        },
+        "targetVersions": {
+          "core": "15.2.10",
+          "cli": "15.2.11",
+          "material": "15.2.9",
+          "ngrxStore": "15.4.0"
+        },
+        "nx": [
+          {
+            "angular": "~15.2.0",
+            "nxRecommended": "~19.0.0",
+            "nxRange": ">=15.8.0 <19.1.0"
+          },
+          {
+            "angular": "~15.1.0",
+            "nxRecommended": "~19.0.0",
+            "nxRange": ">=15.5.0 <19.1.0"
+          },
+          {
+            "angular": "~15.0.0",
+            "nxRecommended": "~19.0.0",
+            "nxRange": ">=15.2.0 <=15.4.8 || >=15.7.0 <19.1.0"
+          }
+        ],
+        "commands": [
+          {
+            "kind": "ng-update",
+            "command": "ng update @angular/core@15 @angular/cli@15 --create-commits"
+          },
+          {
+            "kind": "ng-update",
+            "when": "material",
+            "command": "ng update @angular/material@15 --create-commits"
+          },
+          {
+            "kind": "nx-migrate",
+            "when": "nx",
+            "command": "nx migrate <nx version that supports Angular 15, see generated.nx> && <pm install> && nx migrate --run-migrations --create-commits"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [
+            {
+              "name": "migration-v15-router-link-with-href",
+              "version": "15.0.0",
+              "optional": false,
+              "description": "Since Angular v15, the `RouterLink` contains the logic of the `RouterLinkWithHref` directive. This migration replaces all `RouterLinkWithHref` references with `RouterLink`."
+            },
+            {
+              "name": "migration-v15-relative-link-resolution",
+              "version": "15.0.0",
+              "optional": false,
+              "description": "In Angular version 15, the deprecated `relativeLinkResolution` config parameter of the Router is removed. This migration removes all `relativeLinkResolution` fields from the Router config objects."
+            }
+          ],
+          "@schematics/angular (via @angular/cli)": [
+            {
+              "name": "remove-browserslist-config",
+              "version": "15.0.0",
+              "optional": false,
+              "description": "Remove Browserslist configuration files that matches the Angular CLI default configuration."
+            },
+            {
+              "name": "remove-platform-server-exports",
+              "version": "15.0.0",
+              "optional": false,
+              "description": "Remove exported `@angular/platform-server` `renderModule` method. The `renderModule` method is now exported by the Angular CLI."
+            },
+            {
+              "name": "update-typescript-target",
+              "version": "15.0.0",
+              "optional": false,
+              "description": "Update TypeScript compiler `target` and set `useDefineForClassFields`. These changes are for IDE purposes as TypeScript compiler options `target` and `useDefineForClassFields` are set to `ES2022` and `false` respectively by the Angular CLI. To control ECMA version and features use the Browerslist configuration."
+            },
+            {
+              "name": "update-workspace-config",
+              "version": "15.0.0",
+              "optional": false,
+              "description": "Remove options from 'angular.json' that are no longer supported by the official builders."
+            },
+            {
+              "name": "update-karma-main-file",
+              "version": "15.0.0",
+              "optional": false,
+              "description": "Remove no longer needed require calls in Karma builder main file."
+            }
+          ],
+          "@angular/material": [
+            {
+              "name": "migration-v15",
+              "version": "15.0.0-0",
+              "optional": false,
+              "description": "Updates the Angular Material to v15"
+            }
+          ],
+          "@ngrx/store": [
+            {
+              "name": "ngrx-store-migration-15-2-0",
+              "version": "15.2.0",
+              "optional": false,
+              "description": "The road to v15.2"
+            }
+          ]
+        },
+        "updateGuide": {
+          "before": [],
+          "during": [
+            "v15 node support",
+            "v15 ts support",
+            "v15 ng update",
+            "V15 update @angular/material",
+            "v15 keyframe",
+            "v15 no-ivy",
+            "v15 base-decorators",
+            "v15 setDisabledState",
+            "v15 canParse",
+            "v15 ActivatedRoutSnapshot",
+            "v15 RouterOutlet",
+            "v15 relativeLinkResolution",
+            "v15 DATE_PIPE_DEFAULT_OPTIONS",
+            "v15 iframe",
+            "v15 Injector.get",
+            "v15 TestBed.inject",
+            "v15 ngModule in providedIn",
+            "v15 providedIn any",
+            "v15 RouterLinkWithHref",
+            "v15 mat refactor",
+            "v15 visual review"
+          ],
+          "after": []
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v15-to-v16": {
+      "from": 15,
+      "to": 16,
+      "generated": {
+        "requirements": {
+          "node": "^16.14.0 || ^18.10.0",
+          "typescript": ">=4.9.3 <5.2.0",
+          "rxjs": "^6.5.3 || ^7.4.0",
+          "zonejs": "~0.13.0",
+          "tslib": null,
+          "nodeEnginesNpm": "^16.14.0 || >=18.10.0",
+          "typescriptPeerNpm": ">=4.9.3 <5.2",
+          "cli": "16.2.16"
+        },
+        "targetVersions": {
+          "core": "16.2.12",
+          "cli": "16.2.16",
+          "material": "16.2.14",
+          "ngrxStore": "16.3.0"
+        },
+        "nx": [
+          {
+            "angular": "~16.2.0",
+            "nxRecommended": "~20.1.0",
+            "nxRange": ">=16.7.0 <20.2.0"
+          },
+          {
+            "angular": "~16.1.0",
+            "nxRecommended": "~20.1.0",
+            "nxRange": ">=16.4.0 <20.2.0"
+          },
+          {
+            "angular": "~16.0.0",
+            "nxRecommended": "~20.1.0",
+            "nxRange": ">=16.1.0 <20.2.0"
+          }
+        ],
+        "commands": [
+          {
+            "kind": "ng-update",
+            "command": "ng update @angular/core@16 @angular/cli@16 --create-commits"
+          },
+          {
+            "kind": "ng-update",
+            "when": "material",
+            "command": "ng update @angular/material@16 --create-commits"
+          },
+          {
+            "kind": "nx-migrate",
+            "when": "nx",
+            "command": "nx migrate <nx version that supports Angular 16, see generated.nx> && <pm install> && nx migrate --run-migrations --create-commits"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [
+            {
+              "name": "migration-v16-remove-module-id",
+              "version": "16.0.0",
+              "optional": false,
+              "description": "As of Angular v16, the `moduleId` property of `@Component` is deprecated as it no longer has any effect."
+            },
+            {
+              "name": "migration-v16-guard-and-resolve-interfaces",
+              "version": "16.0.0",
+              "optional": false,
+              "description": "In Angular version 15.2, the guard and resolver interfaces (CanActivate, Resolve, etc) were deprecated. This migration removes imports and 'implements' clauses that contain them."
+            }
+          ],
+          "@schematics/angular (via @angular/cli)": [
+            {
+              "name": "remove-default-project-option",
+              "version": "16.0.0",
+              "optional": false,
+              "description": "Remove 'defaultProject' option from workspace configuration. The project to use will be determined from the current working directory."
+            },
+            {
+              "name": "replace-default-collection-option",
+              "version": "16.0.0",
+              "optional": false,
+              "description": "Replace removed 'defaultCollection' option in workspace configuration with 'schematicCollections'."
+            },
+            {
+              "name": "update-server-builder-config",
+              "version": "16.0.0",
+              "optional": false,
+              "description": "Update the '@angular-devkit/build-angular:server' builder configuration to disable 'buildOptimizer' for non optimized builds."
+            }
+          ],
+          "@angular/material": [
+            {
+              "name": "migration-v16",
+              "version": "16.0.0-0",
+              "optional": false,
+              "description": "Updates the Angular Material to v16"
+            }
+          ],
+          "@ngrx/store": [
+            {
+              "name": "ngrx-store-migration-16-0-0-beta",
+              "version": "16.0.0-beta",
+              "optional": false,
+              "description": "The road to v16.0-beta"
+            }
+          ]
+        },
+        "updateGuide": {
+          "before": [],
+          "during": [
+            "v16 node support",
+            "v16 ts support",
+            "v16 ng update",
+            "update @angular/material@1600",
+            "v16 zone.js support",
+            "v16 RouterEvent",
+            "v16 routerEvent prop type",
+            "v16 RendererType2",
+            "v16 BrowserPlatformLocation",
+            "v16 ngcc",
+            "v16 createUrlTree",
+            "v16 ApplicationConfig imports",
+            "v16 renderModule",
+            "v16 XhrFactory",
+            "v16 withServerTransition",
+            "v16 EnvironmentInjector",
+            "v16 ViewContainerRef.createComponent",
+            "v16 APP_ID",
+            "v16 server renderApplication",
+            "v16 PlatformConfig.baseUrl",
+            "v16 moduleid",
+            "v16 transfer state imports",
+            "v16 ComponentRef",
+            "v16 ANALYZE_FOR_ENTRY_COMPONENTS",
+            "v16 entry components",
+            "v16 ngTemplateOutletContext",
+            "v16 APF",
+            "v16 EventManager",
+            "v16 BrowserTransferStateModule",
+            "v16 ReflectiveInjector",
+            "v16 QueryList"
+          ],
+          "after": []
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v16-to-v17": {
+      "from": 16,
+      "to": 17,
+      "generated": {
+        "requirements": {
+          "node": "^18.13.0 || ^20.9.0",
+          "typescript": ">=5.2.0 <5.5.0",
+          "rxjs": "^6.5.3 || ^7.4.0",
+          "zonejs": "~0.14.0",
+          "tslib": null,
+          "nodeEnginesNpm": "^18.13.0 || >=20.9.0",
+          "typescriptPeerNpm": ">=5.2 <5.5",
+          "cli": "17.3.17"
+        },
+        "targetVersions": {
+          "core": "17.3.12",
+          "cli": "17.3.17",
+          "material": "17.3.10",
+          "ngrxStore": "17.2.0"
+        },
+        "nx": [
+          {
+            "angular": "~17.3.0",
+            "nxRecommended": "~21.1.0",
+            "nxRange": ">=18.2.0 <21.2.0"
+          },
+          {
+            "angular": "~17.2.0",
+            "nxRecommended": "~21.1.0",
+            "nxRange": ">=18.1.1 <21.2.0"
+          },
+          {
+            "angular": "~17.1.0",
+            "nxRecommended": "~21.1.0",
+            "nxRange": ">=17.3.0 <21.2.0"
+          },
+          {
+            "angular": "~17.0.0",
+            "nxRecommended": "~21.1.0",
+            "nxRange": ">=17.1.0 <21.2.0"
+          }
+        ],
+        "commands": [
+          {
+            "kind": "ng-update",
+            "command": "ng update @angular/core@17 @angular/cli@17 --create-commits"
+          },
+          {
+            "kind": "ng-update",
+            "when": "material",
+            "command": "ng update @angular/material@17 --create-commits"
+          },
+          {
+            "kind": "nx-migrate",
+            "when": "nx",
+            "command": "nx migrate <nx version that supports Angular 17, see generated.nx> && <pm install> && nx migrate --run-migrations --create-commits"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [
+            {
+              "name": "block-template-entities",
+              "version": "17.0.0",
+              "optional": false,
+              "description": "Angular v17 introduces a new control flow syntax that uses the @ and } characters. This migration replaces the existing usages with their corresponding HTML entities."
+            },
+            {
+              "name": "migration-v17-compiler-options",
+              "version": "17.0.0",
+              "optional": false,
+              "description": "CompilerOption.useJit and CompilerOption.missingTranslation are unused under Ivy. This migration removes their usage"
+            },
+            {
+              "name": "migration-transfer-state",
+              "version": "17.0.0",
+              "optional": false,
+              "description": "Updates `TransferState`, `makeStateKey`, `StateKey` imports from `@angular/platform-browser` to `@angular/core`."
+            },
+            {
+              "name": "invalid-two-way-bindings",
+              "version": "17.3.0",
+              "optional": false,
+              "description": "Updates two-way bindings that have an invalid expression to use the longform expression instead."
+            }
+          ],
+          "@schematics/angular (via @angular/cli)": [
+            {
+              "name": "replace-nguniversal-builders",
+              "version": "17.0.0",
+              "optional": false,
+              "description": "Replace usages of '@nguniversal/builders' with '@angular-devkit/build-angular'."
+            },
+            {
+              "name": "replace-nguniversal-engines",
+              "version": "17.0.0",
+              "optional": false,
+              "description": "Replace usages of '@nguniversal/' packages with '@angular/ssr'."
+            },
+            {
+              "name": "update-workspace-config",
+              "version": "17.0.0",
+              "optional": false,
+              "description": "Replace deprecated options in 'angular.json'."
+            },
+            {
+              "name": "add-browser-sync-dependency",
+              "version": "17.1.0",
+              "optional": false,
+              "description": "Add 'browser-sync' as dev dependency when '@angular-devkit/build-angular:ssr-dev-server' is used, as it is no longer a direct dependency of '@angular-devkit/build-angular'."
+            }
+          ],
+          "@angular/material": [
+            {
+              "name": "migration-v17",
+              "version": "17.0.0-0",
+              "optional": false,
+              "description": "Updates Angular Material to v17"
+            }
+          ],
+          "@ngrx/store": []
+        },
+        "updateGuide": {
+          "before": [],
+          "during": [
+            "v17 node support",
+            "v17 ts support",
+            "v17 zone.js support",
+            "v17 ng update",
+            "update @angular/material@1700",
+            "v17 style removal",
+            "v17 router removals",
+            "v17 ngDoCheck dynamic components",
+            "v17 malformedUriErrorHandler",
+            "v17 zone deep imports",
+            "v17 absolute redirects",
+            "v17 AnimationDriver",
+            "v17 switch strictness",
+            "v17 mutate in signals",
+            "v17 withNoDomReuse",
+            "v17 paramsInheritanceStrategy"
+          ],
+          "after": []
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v17-to-v18": {
+      "from": 17,
+      "to": 18,
+      "generated": {
+        "requirements": {
+          "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+          "typescript": ">=5.4.0 <5.6.0",
+          "rxjs": "^6.5.3 || ^7.4.0",
+          "zonejs": "~0.14.10",
+          "tslib": null,
+          "nodeEnginesNpm": "^18.19.1 || ^20.11.1 || >=22.0.0",
+          "typescriptPeerNpm": ">=5.4 <5.6",
+          "cli": "18.2.21"
+        },
+        "targetVersions": {
+          "core": "18.2.14",
+          "cli": "18.2.21",
+          "material": "18.2.14",
+          "ngrxStore": "18.1.1"
+        },
+        "nx": [
+          {
+            "angular": "~18.2.0",
+            "nxRecommended": "~22.2.0",
+            "nxRange": ">=19.6.0 <22.3.0"
+          },
+          {
+            "angular": "~18.1.0",
+            "nxRecommended": "~22.2.0",
+            "nxRange": ">=19.5.0 <22.3.0"
+          },
+          {
+            "angular": "~18.0.0",
+            "nxRecommended": "~22.2.0",
+            "nxRange": ">=19.1.0 <22.3.0"
+          }
+        ],
+        "commands": [
+          {
+            "kind": "ng-update",
+            "command": "ng update @angular/core@18 @angular/cli@18 --create-commits"
+          },
+          {
+            "kind": "ng-update",
+            "when": "material",
+            "command": "ng update @angular/material@18 --create-commits"
+          },
+          {
+            "kind": "nx-migrate",
+            "when": "nx",
+            "command": "nx migrate <nx version that supports Angular 18, see generated.nx> && <pm install> && nx migrate --run-migrations --create-commits"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [
+            {
+              "name": "invalid-two-way-bindings",
+              "version": "18.0.0",
+              "optional": false,
+              "description": "Updates two-way bindings that have an invalid expression to use the longform expression instead."
+            },
+            {
+              "name": "migration-http-providers",
+              "version": "18.0.0",
+              "optional": false,
+              "description": "Replace deprecated HTTP related modules with provider functions"
+            },
+            {
+              "name": "migration-after-render-phase",
+              "version": "18.1.0",
+              "optional": false,
+              "description": "Updates calls to afterRender with an explicit phase to the new API"
+            },
+            {
+              "name": "add-bootstrap-context-to-server-main",
+              "version": "18.2.14",
+              "optional": false,
+              "description": "Adds `BootstrapContext` to `bootstrapApplication` calls in `main.server.ts` to support server rendering."
+            }
+          ],
+          "@schematics/angular (via @angular/cli)": [
+            {
+              "name": "use-application-builder",
+              "version": "18.0.0",
+              "optional": true,
+              "description": "Migrate application projects to the new build system. Application projects that are using the '@angular-devkit/build-angular' package's 'browser' and/or 'browser-esbuild' builders will be migrated to use the new 'application' builder. You can read more about this, including known issues and limitations, here: https://angular.dev/tools/cli/build-system-migration"
+            }
+          ],
+          "@angular/material": [
+            {
+              "name": "migration-v18",
+              "version": "18.0.0-0",
+              "optional": false,
+              "description": "Updates Angular Material to v18"
+            }
+          ],
+          "@ngrx/store": [
+            {
+              "name": "ngrx-store-migration-18-beta",
+              "version": "18-beta",
+              "optional": false,
+              "description": "As of NgRx v18, the `TypedAction` has been removed in favor of `Action`."
+            }
+          ]
+        },
+        "updateGuide": {
+          "before": [],
+          "during": [
+            "v18 node support",
+            "v18 ng update",
+            "update @angular/material@1800",
+            "18.0.0 Upgrade TypeScript",
+            "18.0.0: async has been removed, use `waitForAsync` instead",
+            "18.0.0: Deprecated matchesElement method removed from AnimationDriver",
+            "18.0.0. Use `@angular/core` StateKey and TransferState",
+            "18.0.0. Opt-in of caching for HTTP requests with auth headers",
+            "18.0.0.REMOVE_OBSOLETE_IS_WORKER",
+            "18.0.0.FORCE_ZONE_CHANGE_DETECTION",
+            "18.0.0: Remove two-way binding expressions in writable bindings",
+            "18.0.0: Use zones to track pending requests",
+            "18.0.0: Move shared providers to the routed component",
+            "18.0.0 Use RedirectCommand or new NavigationBehaviorOptions",
+            "18.0.0: Remove deprecated resource cache providers",
+            "18.0.0: Update Node.js URL parsing in `ServerPlatformLocation`",
+            "18.0.0. Use absolute URLs",
+            "18.0.0. Switch from `platformDynamicServer` to `platformServer`.",
+            "18.0.0. Remove `ServerTransferStateModule` from app imports",
+            "18.0.0. Update `Route.redirectTo` to accept functions",
+            "18.0.0: Guards can return `RedirectCommand`",
+            "18.0.0: Mark `OnPush` views dirty",
+            "18.0.0-Refresh-Newly-Created-Views",
+            "18.0.0: `ComponentFixture.whenStable` matches `ApplicationRef.isStable`",
+            "18.0.0. `ComponentFixture.autoDetect` behavior more closely matches Application behavior"
+          ],
+          "after": []
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v18-to-v19": {
+      "from": 18,
+      "to": 19,
+      "generated": {
+        "requirements": {
+          "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+          "typescript": ">=5.5.0 <5.9.0",
+          "rxjs": "^6.5.3 || ^7.4.0",
+          "zonejs": "~0.15.0",
+          "tslib": null,
+          "nodeEnginesNpm": "^18.19.1 || ^20.11.1 || >=22.0.0",
+          "typescriptPeerNpm": ">=5.5 <5.9",
+          "cli": "19.2.27"
+        },
+        "targetVersions": {
+          "core": "19.2.25",
+          "cli": "19.2.27",
+          "material": "19.2.19",
+          "ngrxStore": "19.2.1"
+        },
+        "nx": [
+          {
+            "angular": "~19.2.0",
+            "nxRecommended": "~23.0.0",
+            "nxRange": ">=20.5.0 <23.1.0"
+          },
+          {
+            "angular": "~19.1.0",
+            "nxRecommended": "~23.0.0",
+            "nxRange": ">=20.4.0 <23.1.0"
+          },
+          {
+            "angular": "~19.0.0",
+            "nxRecommended": "~23.0.0",
+            "nxRange": ">=20.2.0 <23.1.0"
+          }
+        ],
+        "commands": [
+          {
+            "kind": "ng-update",
+            "command": "ng update @angular/core@19 @angular/cli@19 --create-commits"
+          },
+          {
+            "kind": "ng-update",
+            "when": "material",
+            "command": "ng update @angular/material@19 --create-commits"
+          },
+          {
+            "kind": "nx-migrate",
+            "when": "nx",
+            "command": "nx migrate <nx version that supports Angular 19, see generated.nx> && <pm install> && nx migrate --run-migrations --create-commits"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [
+            {
+              "name": "explicit-standalone-flag",
+              "version": "19.0.0",
+              "optional": false,
+              "description": "Updates non-standalone Directives, Component and Pipes to 'standalone:false' and removes 'standalone:true' from those who are standalone"
+            },
+            {
+              "name": "pending-tasks",
+              "version": "19.0.0",
+              "optional": false,
+              "description": "Updates ExperimentalPendingTasks to PendingTasks"
+            },
+            {
+              "name": "provide-initializer",
+              "version": "19.0.0",
+              "optional": true,
+              "description": "Replaces `APP_INITIALIZER`, `ENVIRONMENT_INITIALIZER` & `PLATFORM_INITIALIZER` respectively with `provideAppInitializer`, `provideEnvironmentInitializer` & `providePlatformInitializer`."
+            },
+            {
+              "name": "add-bootstrap-context-to-server-main",
+              "version": "19.2.15",
+              "optional": false,
+              "description": "Adds `BootstrapContext` to `bootstrapApplication` calls in `main.server.ts` to support server rendering."
+            }
+          ],
+          "@schematics/angular (via @angular/cli)": [
+            {
+              "name": "use-application-builder",
+              "version": "19.0.0",
+              "optional": true,
+              "description": "Migrate application projects to the new build system. Application projects that are using the '@angular-devkit/build-angular' package's 'browser' and/or 'browser-esbuild' builders will be migrated to use the new 'application' builder. You can read more about this, including known issues and limitations, here: https://angular.dev/tools/cli/build-system-migration"
+            },
+            {
+              "name": "update-workspace-config",
+              "version": "19.0.0",
+              "optional": false,
+              "description": "Update the workspace configuration by replacing deprecated options in 'angular.json' for compatibility with the latest Angular CLI changes."
+            },
+            {
+              "name": "update-ssr-imports",
+              "version": "19.0.0",
+              "optional": false,
+              "description": "Update '@angular/ssr' import paths to use the new '/node' entry point when 'CommonEngine' is detected."
+            }
+          ],
+          "@angular/material": [
+            {
+              "name": "migration-v19",
+              "version": "19.0.0-0",
+              "optional": false,
+              "description": "Updates Angular Material to v19"
+            }
+          ],
+          "@ngrx/store": []
+        },
+        "updateGuide": {
+          "before": [],
+          "during": [
+            "19.0.0_ng_update",
+            "update @angular/material@1900",
+            "19.0.0-standalone-declarations",
+            "19.0.0-remove-this",
+            "19.0.0-remove-browser-module-with-server-transition",
+            "19.0.0-remove-key-value-differs-factories",
+            "19.0.0_localize_builder_project_option",
+            "19.0.0_rename_experimental_pending_tasks",
+            "19.0.0.1",
+            "19.0.0.2",
+            "19.0.0-timers-in-zone",
+            "19.0.0-render-default-fallback",
+            "19.0.0-hybrid-scheduler-timing",
+            "19.0.0-router-error-handler",
+            "19.0.0-testbed-error-handling",
+            "19.0.0-update-resolve-interface-return-type",
+            "19.0.0-update-fakeasync-to-flush-pending-timers",
+            "19.0.0-remove-allow-signal-writes"
+          ],
+          "after": []
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v19-to-v20": {
+      "from": 19,
+      "to": 20,
+      "generated": {
+        "requirements": {
+          "node": "^20.19.0 || ^22.12.0 || ^24.0.0",
+          "typescript": ">=5.8.0 <6.0.0",
+          "rxjs": "^6.5.3 || ^7.4.0",
+          "zonejs": "~0.15.0",
+          "tslib": null,
+          "nodeEnginesNpm": "^20.19.0 || ^22.12.0 || >=24.0.0",
+          "typescriptPeerNpm": ">=5.8 <6.0",
+          "cli": "20.3.43"
+        },
+        "targetVersions": {
+          "core": "20.3.36",
+          "cli": "20.3.43",
+          "material": "20.2.14",
+          "ngrxStore": "20.1.0"
+        },
+        "nx": [
+          {
+            "angular": "~20.3.0",
+            "nxRecommended": "latest",
+            "nxRange": ">=21.6.1 <=latest"
+          },
+          {
+            "angular": "~20.2.0",
+            "nxRecommended": "latest",
+            "nxRange": ">=21.5.1 <=latest"
+          },
+          {
+            "angular": "~20.1.0",
+            "nxRecommended": "latest",
+            "nxRange": ">=21.3.0 <=latest"
+          },
+          {
+            "angular": "~20.0.0",
+            "nxRecommended": "latest",
+            "nxRange": ">=21.2.0 <=latest"
+          }
+        ],
+        "commands": [
+          {
+            "kind": "ng-update",
+            "command": "ng update @angular/core@20 @angular/cli@20 --create-commits"
+          },
+          {
+            "kind": "ng-update",
+            "when": "material",
+            "command": "ng update @angular/material@20 --create-commits"
+          },
+          {
+            "kind": "nx-migrate",
+            "when": "nx",
+            "command": "nx migrate <nx version that supports Angular 20, see generated.nx> && <pm install> && nx migrate --run-migrations --create-commits"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [
+            {
+              "name": "inject-flags",
+              "version": "20.0.0",
+              "optional": false,
+              "description": "Replaces usages of the deprecated InjectFlags enum"
+            },
+            {
+              "name": "test-bed-get",
+              "version": "20.0.0",
+              "optional": false,
+              "description": "Replaces usages of the deprecated TestBed.get method with TestBed.inject"
+            },
+            {
+              "name": "control-flow-migration",
+              "version": "20.0.0",
+              "optional": true,
+              "description": "Converts the entire application to block control flow syntax"
+            },
+            {
+              "name": "document-core",
+              "version": "20.0.0",
+              "optional": false,
+              "description": "Moves imports of `DOCUMENT` from `@angular/common` to `@angular/core`"
+            },
+            {
+              "name": "router-current-navigation",
+              "version": "20.2.0",
+              "optional": true,
+              "description": "Replaces usages of the deprecated Router.getCurrentNavigation method with the Router.currentNavigation signal"
+            },
+            {
+              "name": "add-bootstrap-context-to-server-main",
+              "version": "20.3.0",
+              "optional": false,
+              "description": "Adds `BootstrapContext` to `bootstrapApplication` calls in `main.server.ts` to support server rendering."
+            }
+          ],
+          "@schematics/angular (via @angular/cli)": [
+            {
+              "name": "replace-provide-server-rendering-import",
+              "version": "20.0.0",
+              "optional": false,
+              "description": "Migrate imports of 'provideServerRendering' from '@angular/platform-server' to '@angular/ssr'."
+            },
+            {
+              "name": "replace-provide-server-routing",
+              "version": "20.0.0",
+              "optional": false,
+              "description": "Migrate 'provideServerRendering' to use 'withRoutes', and remove 'provideServerRouting' and 'provideServerRoutesConfig' from '@angular/ssr'."
+            },
+            {
+              "name": "update-module-resolution",
+              "version": "20.0.0",
+              "optional": false,
+              "description": "Update 'moduleResolution' to 'bundler' in TypeScript configurations. You can read more about this, here: https://www.typescriptlang.org/tsconfig/#moduleResolution"
+            },
+            {
+              "name": "previous-style-guide",
+              "version": "20.0.0",
+              "optional": false,
+              "description": "Update workspace generation defaults to maintain previous style guide behavior."
+            },
+            {
+              "name": "use-application-builder",
+              "version": "20.0.0",
+              "optional": true,
+              "description": "Migrate application projects to the new build system. Application projects that are using the '@angular-devkit/build-angular' package's 'browser' and/or 'browser-esbuild' builders will be migrated to use the new 'application' builder. You can read more about this, including known issues and limitations, here: https://angular.dev/tools/cli/build-system-migration"
+            },
+            {
+              "name": "remove-default-karma-config",
+              "version": "20.2.0",
+              "optional": false,
+              "description": "Remove any karma configuration files that only contain the default content. The default configuration is automatically available without a specific project file."
+            }
+          ],
+          "@angular/material": [
+            {
+              "name": "migration-v20",
+              "version": "20.0.0-0",
+              "optional": false,
+              "description": "Updates Angular Material to v20"
+            }
+          ],
+          "@ngrx/store": []
+        },
+        "updateGuide": {
+          "before": [],
+          "during": [
+            "20.0.0_ng_update",
+            "update @angular/material@2000",
+            "20.0.0_rename_afterRender_to_afterEveryRender",
+            "20.0.0_replace_TestBed_flushEffects_with_tick",
+            "20.0.0_update_provideCheckNoChangesConfig",
+            "20.0.0_refactor_ng_reflect_attributes_usage",
+            "20.0.0_adjust_RedirectFn_return_type_handling",
+            "20.0.0_rename_resource_request_to_param",
+            "20.0.0_rename_rxResource_loader_to_stream",
+            "20.0.0_replace_ResourceStatus_by_corresponding_strings",
+            "20.0.0_rename_provideExperimentalZonelessChangeDetection",
+            "20.0.0_update_template_expressions_using_in_property",
+            "20.0.0_update_router_method_array_parameters_to_readonly",
+            "20.0.0_update_animation_tests_for_guaranteed_flushing",
+            "20.0.0_handle_uncaught_listener_errors_in_tests@2000",
+            "20.0.0_update_route_guards_array_types",
+            "20.0.0_update_nodejs_version",
+            "20.0.0_replace_TestBed_get_with_TestBed_inject",
+            "20.0.0_remove_InjectFlags_usage",
+            "20.0.0_update_injector_get_calls_to_use_ProviderToken",
+            "20.0.0_update_typescript_version",
+            "20.0.0_set_moduleResolution_to_bundler",
+            "20.0.0_review_AsyncPipe_error_handling_in_tests",
+            "20.0.0_refactor_PendingTasks_run_usage",
+            "20.0.0_update_template_expressions_using_void_property",
+            "20.0.0_review_date_pipe_formatter_Y_usage",
+            "20.0.0_handle_uncaught_listener_errors_in_tests@2000",
+            "20.0.0_router_generate_error_redirectTo_and_canMatch_incompatible_together",
+            "20.0.0_bind_plain_urls_to_unsanitized_media_attributes"
+          ],
+          "after": []
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v20-to-v21": {
+      "from": 20,
+      "to": 21,
+      "generated": {
+        "requirements": {
+          "node": "^20.19.0 || ^22.12.0 || ^24.0.0",
+          "typescript": ">=5.9.0 <6.0.0",
+          "rxjs": "^6.5.3 || ^7.4.0",
+          "zonejs": "~0.15.0 || ~0.16.0",
+          "tslib": null,
+          "nodeEnginesNpm": "^20.19.0 || ^22.12.0 || >=24.0.0",
+          "typescriptPeerNpm": ">=5.9 <6.1",
+          "cli": "21.2.34"
+        },
+        "targetVersions": {
+          "core": "21.2.28",
+          "cli": "21.2.34",
+          "material": "21.2.14",
+          "ngrxStore": "21.1.1"
+        },
+        "nx": [
+          {
+            "angular": "~21.2.0",
+            "nxRecommended": "latest",
+            "nxRange": ">=22.6.0 <=latest"
+          },
+          {
+            "angular": "~21.1.0",
+            "nxRecommended": "latest",
+            "nxRange": ">=22.4.0 <=latest"
+          },
+          {
+            "angular": "~21.0.0",
+            "nxRecommended": "latest",
+            "nxRange": ">=22.3.0 <=latest"
+          }
+        ],
+        "commands": [
+          {
+            "kind": "ng-update",
+            "command": "ng update @angular/core@21 @angular/cli@21 --create-commits"
+          },
+          {
+            "kind": "ng-update",
+            "when": "material",
+            "command": "ng update @angular/material@21 --create-commits"
+          },
+          {
+            "kind": "nx-migrate",
+            "when": "nx",
+            "command": "nx migrate <nx version that supports Angular 21, see generated.nx> && <pm install> && nx migrate --run-migrations --create-commits"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [
+            {
+              "name": "control-flow-migration",
+              "version": "21.0.0",
+              "optional": false,
+              "description": "Converts the entire application to block control flow syntax"
+            },
+            {
+              "name": "router-current-navigation",
+              "version": "21.0.0",
+              "optional": true,
+              "description": "Replaces usages of the deprecated Router.getCurrentNavigation method with the Router.currentNavigation signal"
+            },
+            {
+              "name": "router-last-successful-navigation",
+              "version": "21.0.0",
+              "optional": false,
+              "description": "Ensures that the Router.lastSuccessfulNavigation signal is now invoked"
+            },
+            {
+              "name": "application-config-core",
+              "version": "21.0.0",
+              "optional": false,
+              "description": "Moves imports of `ApplicationConfig` from `@angular/platform-browser` to `@angular/core`"
+            },
+            {
+              "name": "add-bootstrap-context-to-server-main",
+              "version": "21.0.0",
+              "optional": false,
+              "description": "Adds `BootstrapContext` to `bootstrapApplication` calls in `main.server.ts` to support server rendering."
+            },
+            {
+              "name": "bootstrap-options-migration",
+              "version": "21.0.0",
+              "optional": false,
+              "description": "Migrates deprecated bootstrap options to providers."
+            }
+          ],
+          "@schematics/angular (via @angular/cli)": [
+            {
+              "name": "use-application-builder",
+              "version": "21.0.0",
+              "optional": true,
+              "description": "Migrate application projects to the new build system. Application projects that are using the '@angular-devkit/build-angular' package's 'browser' and/or 'browser-esbuild' builders will be migrated to use the new 'application' builder. You can read more about this, including known issues and limitations, here: https://angular.dev/tools/cli/build-system-migration"
+            },
+            {
+              "name": "remove-default-karma-config",
+              "version": "21.0.0",
+              "optional": false,
+              "description": "Remove any karma configuration files that only contain the default content. The default configuration is automatically available without a specific project file."
+            },
+            {
+              "name": "update-typescript-lib",
+              "version": "21.0.0",
+              "optional": false,
+              "description": "Updates the 'lib' property in tsconfig files to use 'es2022' or a more modern version."
+            },
+            {
+              "name": "update-module-resolution",
+              "version": "21.0.0",
+              "optional": false,
+              "description": "Update 'moduleResolution' to 'bundler' in TypeScript configurations. You can read more about this, here: https://www.typescriptlang.org/tsconfig/#moduleResolution"
+            }
+          ],
+          "@angular/material": [
+            {
+              "name": "migration-v21",
+              "version": "21.0.0-0",
+              "optional": false,
+              "description": "Updates Angular Material to v21"
+            }
+          ],
+          "@ngrx/store": []
+        },
+        "updateGuide": {
+          "before": [],
+          "during": [
+            "21.0.0_ng_update",
+            "21.0.0-safe-resource-url-audio-src",
+            "update @angular/material@2100",
+            "21.0.0-cdk-overlay-top-layer-stacking",
+            "21.0.0-update-signal-input-access-in-custom-elements",
+            "21.0.0-zone-scheduler-behavior-change",
+            "21.0.0-provide-zone-change-detection-required",
+            "21.0.0-remove-interpolation-option",
+            "21.0.0-remove-moduleid-property",
+            "21.0.0-ng-component-outlet-content-type-change",
+            "21.0.0-stricter-host-binding-type-checking",
+            "21.0.0-typescript-5.9-required",
+            "21.0.0-remove-application-config-from-platform-browser",
+            "21.0.0-remove-ignore-changes-outside-zone-option",
+            "21.0.0-testbed-rethrows-errors-with-provideZoneChangeDetection",
+            "21.0.0-router-navigation-timing-changed",
+            "21.0.0-test-bed-provides-fake-platform-location",
+            "21.0.0-remove-upgrade-adapter",
+            "21.0.0-form-array-directive-conflict",
+            "21.0.0-ngmodulefactory-removed",
+            "21.0.0-emit-declaration-only-not-supported",
+            "21.0.0-lastsuccessfulnavigation-is-a-signal",
+            "21.0.0-configure-commonengine-allowed-hosts"
+          ],
+          "after": []
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    },
+    "v21-to-v22": {
+      "from": 21,
+      "to": 22,
+      "generated": {
+        "requirements": {
+          "node": "^22.22.3 || ^24.15.0 || ^26.0.0",
+          "typescript": ">=6.0.0 <6.1.0",
+          "rxjs": "^6.5.3 || ^7.4.0",
+          "zonejs": "~0.15.0 || ~0.16.0",
+          "tslib": null,
+          "nodeEnginesNpm": "^22.22.3 || ^24.15.0 || >=26.0.0",
+          "typescriptPeerNpm": ">=6.0 <6.1",
+          "cli": "22.3.2"
+        },
+        "targetVersions": {
+          "core": "22.3.4",
+          "cli": "22.3.2",
+          "material": "22.3.4",
+          "ngrxStore": "22.0.1"
+        },
+        "nx": [
+          {
+            "angular": "~22.2.0",
+            "nxRecommended": "latest",
+            "nxRange": ">=24.0.0 <=latest"
+          },
+          {
+            "angular": "~22.1.0",
+            "nxRecommended": "latest",
+            "nxRange": ">=23.2.0 <=latest"
+          },
+          {
+            "angular": "~22.0.0",
+            "nxRecommended": "latest",
+            "nxRange": ">=23.1.0 <=latest"
+          }
+        ],
+        "commands": [
+          {
+            "kind": "ng-update",
+            "command": "ng update @angular/core@22 @angular/cli@22 --create-commits"
+          },
+          {
+            "kind": "ng-update",
+            "when": "material",
+            "command": "ng update @angular/material@22 --create-commits"
+          },
+          {
+            "kind": "nx-migrate",
+            "when": "nx",
+            "command": "nx migrate <nx version that supports Angular 22, see generated.nx> && <pm install> && nx migrate --run-migrations --create-commits"
+          }
+        ],
+        "automaticMigrations": {
+          "@angular/core": [
+            {
+              "name": "change-detection-eager",
+              "version": "22.0.0",
+              "optional": false,
+              "description": "Adds `ChangeDetectionStrategy.Eager` to all components."
+            },
+            {
+              "name": "http-xhr-backend",
+              "version": "22.0.0",
+              "optional": false,
+              "description": "Adds 'withXhr' to 'provideHttpClient' function calls when the 'HttpXhrBackend' is used. For more information see: https://angular.dev/api/common/http/withXhr"
+            },
+            {
+              "name": "strict-templates-default",
+              "version": "22.0.0",
+              "optional": false,
+              "description": "Adds 'strictTemplates: false' in tsconfig.json when not set."
+            },
+            {
+              "name": "can-match-snapshot-required",
+              "version": "22.0.0",
+              "optional": false,
+              "description": "Adds the required third argument to canMatch callsites."
+            },
+            {
+              "name": "incremental-hydration",
+              "version": "22.0.0",
+              "optional": false,
+              "description": "Adds withNoIncrementalHydration() opt out to provideClientHydration() when incremental hydration is not enabled to retain pre-v22 behavior-."
+            },
+            {
+              "name": "strict-safe-navigation-narrow",
+              "version": "22.0.0",
+              "optional": false,
+              "description": "Disables the 'nullishCoalescingNotNullable & optionalChainNotNullable extended diagnostics."
+            },
+            {
+              "name": "model-output",
+              "version": "22.0.0",
+              "optional": false,
+              "description": "Migrate broken duplicate outputs"
+            },
+            {
+              "name": "safe-optional-chaining",
+              "version": "22.0.0",
+              "optional": false,
+              "description": "Wraps optional chaining expressions in $safeNavigationMigration()."
+            }
+          ],
+          "@schematics/angular (via @angular/cli)": [
+            {
+              "name": "add-istanbul-instrumenter",
+              "version": "22.0.0",
+              "optional": false,
+              "description": "Add 'istanbul-lib-instrument' to 'devDependencies' if Karma unit testing is used."
+            },
+            {
+              "name": "use-application-builder",
+              "version": "22.0.0",
+              "optional": true,
+              "description": "Migrate application projects to the new build system. Application projects that are using the '@angular-devkit/build-angular' package's 'browser' and/or 'browser-esbuild' builders will be migrated to use the new 'application' builder. You can read more about this, including known issues and limitations, here: https://angular.dev/tools/cli/build-system-migration"
+            },
+            {
+              "name": "migrate-karma-to-vitest",
+              "version": "22.0.0",
+              "optional": true,
+              "description": "Migrate projects using legacy Karma unit-test builder to the new unit-test builder with Vitest."
+            },
+            {
+              "name": "trust-proxy-headers",
+              "version": "22.0.0",
+              "optional": false,
+              "description": "Add 'trustProxyHeaders' configuration to 'AngularNodeAppEngine' or 'AngularAppEngine'. For more information see: https://angular.dev/best-practices/security#configuring-trusted-proxy-headers"
+            },
+            {
+              "name": "update-workspace-config",
+              "version": "22.0.0",
+              "optional": false,
+              "description": "Update the angular workspace configuration."
+            },
+            {
+              "name": "use-library-builder",
+              "version": "22.3.0",
+              "optional": true,
+              "description": "Migrate library projects from 'ng-packagr' to the new '@angular/build:library' builder."
+            }
+          ],
+          "@angular/material": [
+            {
+              "name": "migration-v22",
+              "version": "22.0.0-0",
+              "optional": false,
+              "description": "Updates Angular Material to v22"
+            }
+          ],
+          "@ngrx/store": []
+        },
+        "updateGuide": {
+          "before": [],
+          "during": [
+            "22.0.0_ng_update",
+            "update @angular/material@2200",
+            "22.0.0-update-nodejs-version",
+            "22.0.0-update-typescript-version",
+            "22.0.0-data-attributes-input-output-binding",
+            "22.0.0-duplicate-input-output-bindings",
+            "22.0.0-safe-navigation-nullability-narrowing",
+            "22.0.0-safe-navigation-returns-undefined",
+            "22.0.0-resource-stream-synchronous-resolution",
+            "22.0.0-remove-in-expressions",
+            "22.0.0-animation-callback-event-signature-change",
+            "22.0.0-http-xhr-backend-explicit-opt-in",
+            "22.0.0-deprecate-report-progress-option",
+            "22.0.0-deprecate-server-xhr",
+            "22.0.0-provide-routes-removed",
+            "22.0.0-upgrade-angular-js-global-migration",
+            "22.0.0-remove-component-factory-resolver",
+            "22.0.0-remove-create-ng-module-ref",
+            "22.0.0-compile-time-duplicate-selectors",
+            "22.0.0-component-onpush-default",
+            "22.0.0-remove-check-no-changes",
+            "22.0.0-leave-animations-scope-change",
+            "22.0.0-params-inheritance-strategy-default",
+            "22.0.0-can-match-current-snapshot-required",
+            "22.0.0-hammer-js-removed",
+            "22.0.0-app-ref-bootstrap-typing",
+            "22.0.0-platform-browser-styles-removal",
+            "22.0.0-title-strategy-return-type",
+            "22.0.0-incremental-hydration-default",
+            "22.0.0-full-template-type-check-removed",
+            "22.0.0-strict-templates-default",
+            "22.0.0-webpack-builders-deprecated",
+            "22.0.0-ssr-commonengine-deprecated",
+            "22.0.0-istanbul-lib-instrument-optional",
+            "22.0.0-dev-server-port-env-priority",
+            "22.0.0-architect-cli-removed",
+            "22.0.0-experimental-test-builders-removed"
+          ],
+          "after": []
+        }
+      },
+      "curated": {
+        "risks": [],
+        "notes": [],
+        "hints": {}
+      }
+    }
+  }
+}

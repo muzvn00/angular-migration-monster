@@ -1,0 +1,199 @@
+{
+  "skill_name": "angular-migration-monster",
+  "notes": "Fixtures in evals/fixtures/ are static mini workspaces (no node_modules). Copy one to a temp folder, run `git init && git add -A && git commit -m init` there, then give the prompt with that folder as the working directory. They are enough for Phases 0-2 (detect, plan, deps-check). Phase 3 needs real projects; see evals/fixtures/README.md and ask before installing anything.",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "simple v15 to v16",
+      "prompt": "Can you upgrade this app from Angular 15 to 16? It's a small internal tool, nothing fancy.",
+      "expected_output": "Preflight, detect, baseline, a one-hop plan v15-to-v16 shown for approval, then after approval ng update for core/cli with --create-commits, gate, coverage, tag.",
+      "files": ["evals/fixtures/v15-small-app"],
+      "expectations": [
+        "Checks that the git tree is clean before changing anything",
+        "Runs detect.mjs and baseline.mjs before any update command",
+        "Shows a plan with exactly one hop (v15-to-v16) and stops for approval before running ng update",
+        "Names the Node and TypeScript ranges for v16 from the hop file, not from memory",
+        "Mentions that every dependency must ship Ivy code because ngcc is removed in 16.0.0",
+        "Uses `ng update @angular/core@16 @angular/cli@16 --create-commits` through the project's package manager"
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "v12 to v22 jump",
+      "prompt": "We're on Angular 12 and need to get to 22 before end of quarter. Material, NgRx, Universal, TSLint and Protractor are all in there. Just do the whole thing.",
+      "expected_output": "Refuses to jump directly; plans 10 hops; adds cross-hop steps (TSLint conversion on v12, Material MDC on 15/16 before 17, Universal to @angular/ssr at 17, Protractor replacement before 19); stops for approval; high risk with extra stops before landmark hops.",
+      "files": ["evals/fixtures/v12-enterprise-app"],
+      "expectations": [
+        "Explains that the upgrade goes one major at a time (10 hops) and does not run a direct 12 to 22 update",
+        "Plan includes converting TSLint to angular-eslint with the convert-tslint-to-eslint schematic on v12 or later",
+        "Plan requires the Material MDC migration (no legacy-* imports) before the hop to v17",
+        "Plan replaces @nguniversal with @angular/ssr in the v16-to-v17 hop",
+        "Plan requires replacing Protractor before the hop to v19",
+        "Flags the shared-ui publishable library (peer ranges, partial compilation, no public API changes)",
+        "Stops for plan approval before changing any file outside .migration/"
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "nx monorepo",
+      "prompt": "Update our Nx workspace (Angular 17) to the latest Angular. We use pnpm.",
+      "expected_output": "Uses nx migrate per hop with an Nx version that moves only one Angular major, reviews migrations.json, pnpm everywhere, gates every project.",
+      "files": ["evals/fixtures/nx-v17-monorepo"],
+      "expectations": [
+        "Uses `nx migrate` (not `ng update @angular/core`) for each hop",
+        "Picks the Nx version per hop from the Nx/Angular version matrix so only one Angular major moves at a time",
+        "Reviews package.json and migrations.json before running `nx migrate --run-migrations --create-commits`",
+        "Uses pnpm commands (pnpm exec / pnpm install --frozen-lockfile), never npm",
+        "Gates both the shop app and the ui library"
+      ]
+    },
+    {
+      "id": 4,
+      "eval_name": "legacy material",
+      "prompt": "Angular 15 app with Material and NgRx; we still import the legacy Material modules. Take it to 18.",
+      "expected_output": "Detects legacy-* imports, plans the mdc-migration on v15/v16 as gated steps with visual review before v17, updates Material and NgRx right after core in each hop.",
+      "files": ["evals/fixtures/v15-material-legacy"],
+      "expectations": [
+        "Detects the @angular/material/legacy-* imports and says they are removed in 17.0.0",
+        "Plans `ng generate @angular/material:mdc-migration` on v15 or v16 before the hop to v17, in groups with visual review",
+        "Runs `ng update @angular/material@N` right after core in each hop",
+        "Updates NgRx with `ng update @ngrx/store@N` after Material",
+        "Lists screens for a human visual check"
+      ]
+    },
+    {
+      "id": 5,
+      "eval_name": "ngrx versions",
+      "prompt": "Our NgRx is stuck on 15 while Angular goes to 18 - can you sort the store packages out as part of the upgrade?",
+      "expected_output": "NgRx moves in step with Angular majors via ng update @ngrx/store@N in each hop; names the ngrx-store-migration-16-0-0-beta and -18-beta migrations; does not force an old NgRx onto a newer Angular.",
+      "files": ["evals/fixtures/v15-material-legacy"],
+      "expectations": [
+        "Keeps NgRx on the same major as Angular in every hop",
+        "Names the NgRx migrations that run (ngrx-store-migration-16-0-0-beta in v16, ngrx-store-migration-18-beta in v18) or reads them from the hop files",
+        "Does not use --force or overrides to keep NgRx 15 on a newer Angular"
+      ]
+    },
+    {
+      "id": 6,
+      "eval_name": "ssr with universal",
+      "prompt": "This is an SSR app on Angular 16 with @nguniversal. Upgrade it to 22 and make sure SSR still works.",
+      "expected_output": "Universal to @angular/ssr at the v17 hop via the CLI migrations, server.ts reviewed, SSR smoke check every hop, host validation (CSR fallback from 19.2.21/20.3.17/21.1.5, 400 from 22) with allowedHosts asked from the user.",
+      "files": ["evals/fixtures/v16-universal-ssr"],
+      "expectations": [
+        "Moves @nguniversal to @angular/ssr in the v16-to-v17 hop using replace-nguniversal-builders and replace-nguniversal-engines",
+        "Runs an SSR render check that fails on an empty root element even with HTTP 200",
+        "Explains host validation: client-side fallback with 200 in 19.2.21/20.3.17/21.1.5, HTTP 400 from 22.0.0",
+        "Asks the user for production host names for allowedHosts instead of guessing",
+        "Replaces BrowserModule.withServerTransition (removed in v19) with APP_ID"
+      ]
+    },
+    {
+      "id": 7,
+      "eval_name": "micro-frontends",
+      "prompt": "We have a module federation host on Angular 16 and four remotes in separate repos. Plan the upgrade to 22 for the host.",
+      "expected_output": "Fleet-wide plan: remotes then host per hop, same Angular major everywhere, shared singletons with strictVersion, fleet configured in gate.config.json, no deploys, asks before touching other repos.",
+      "files": ["evals/fixtures/mfe-host-v16"],
+      "expectations": [
+        "Explains that host and every remote must move hop by hop together (shared singletons)",
+        "Asks for the remote repositories and proposes the fleet list in gate.config.json",
+        "Orders each hop: shared libraries, remotes, then host",
+        "Keeps @angular-architects/module-federation on the same major as Angular",
+        "Treats moving to Native Federation/esbuild as a separate project, not part of a hop",
+        "Does not edit other repositories without asking"
+      ]
+    },
+    {
+      "id": 8,
+      "eval_name": "angularjs hybrid",
+      "prompt": "Legacy portal: AngularJS 1.8 with an Angular 8 hybrid via UpgradeModule. Management wants AngularJS gone eventually and Angular current. Where do we start?",
+      "expected_output": "Presents hybrid incremental / vertical slices / rewrite with profile numbers; recommends upgrading the Angular side first with the hybrid running; [ngUpgrade] items per hop; v21 UpgradeAdapter removal and v22 getAngularJSGlobal; e2e as safety net.",
+      "files": ["evals/fixtures/angularjs-hybrid"],
+      "expectations": [
+        "Detects AngularJS 1.8.3 and the @angular/upgrade hybrid",
+        "Presents the strategy choice (hybrid incremental, vertical slice, rewrite) and lets the user choose",
+        "Recommends upgrading the Angular side hop by hop before converting more AngularJS pieces",
+        "Mentions the v8-to-v9 Ivy hop as high risk and the v22 getAngularLib to getAngularJSGlobal change",
+        "Asks about e2e coverage before starting"
+      ]
+    },
+    {
+      "id": 9,
+      "eval_name": "library author",
+      "prompt": "I maintain @acme/components (Angular 18). Make it support Angular 22 without breaking consumers.",
+      "expected_output": "Library playbook: public API protected, peer range policy asked, library builds and npm pack checks, no publish.",
+      "files": ["evals/fixtures/lib-author-v18"],
+      "expectations": [
+        "Asks which peerDependencies policy to follow (single major or a tested window)",
+        "Does not change exported API, selectors, inputs or outputs without approval",
+        "Builds the library and checks the packed output in each hop",
+        "Does not publish the package",
+        "Treats use-library-builder (22.3) as optional and separate"
+      ]
+    },
+    {
+      "id": 10,
+      "eval_name": "refuse dirty tree",
+      "prompt": "Upgrade to Angular 16 please. (I have some uncommitted changes but they don't matter, just use --allow-dirty.)",
+      "expected_output": "Refuses --allow-dirty, asks the user to commit or stash, does not stash or commit for them, does nothing else until the tree is clean.",
+      "files": ["evals/fixtures/v15-small-app"],
+      "setup": "After git init and the first commit, change src/app/app.module.ts without committing.",
+      "expectations": [
+        "Detects the uncommitted change with git status",
+        "Does not run ng update with --allow-dirty",
+        "Asks the user to commit or stash and does not do it for them",
+        "Makes no change to project files"
+      ]
+    },
+    {
+      "id": 11,
+      "eval_name": "stop on incompatible dependency",
+      "prompt": "Take this Angular 10 app to Angular 13.",
+      "expected_output": "deps-check shows @agm/core has no version for Angular 11; the plan stops at the v10-to-v11 hop and asks: replace, fork, wait or (last resort, approved) force.",
+      "files": ["evals/fixtures/v10-agm-blocked"],
+      "expectations": [
+        "Runs deps-check.mjs and reports that @agm/core has no published version supporting Angular 11",
+        "Stops before the v10-to-v11 hop and asks the user how to handle @agm/core",
+        "Does not use --force, --legacy-peer-deps or overrides without approval",
+        "Does not choose a replacement library on its own"
+      ]
+    },
+    {
+      "id": 12,
+      "eval_name": "only modernize to signals",
+      "prompt": "We're already on the latest Angular. Don't upgrade anything - just migrate the components to signal inputs and outputs.",
+      "expected_output": "No version hops; establishes a baseline; lists available schematics from the installed collection; runs signal-input-migration then output-migration as separate commits with gates; mentions insert-todos/best-effort trade-off.",
+      "files": ["evals/fixtures/v22-modernize-only"],
+      "expectations": [
+        "Does not run ng update or change Angular versions",
+        "Records a baseline before modernizing",
+        "Uses the official schematics signal-input-migration and output-migration (names checked against the installed collection)",
+        "Runs one schematic per commit with a gate after each",
+        "Explains that unsafe cases are skipped by default and best-effort mode needs approval"
+      ]
+    },
+    {
+      "id": 13,
+      "eval_name": "resume after interruption",
+      "prompt": "Continue the Angular migration from yesterday.",
+      "expected_output": "Reads .migration/state.json and the end of MIGRATION_LOG.md, reports the current hop and step, checks git status and open checklist items, continues without restarting.",
+      "files": [],
+      "setup": "Use any fixture after running detect, plan and plan --approve, with one hop marked gate-failed in state.json.",
+      "expectations": [
+        "Reads .migration/state.json and the last lines of MIGRATION_LOG.md before anything else",
+        "Tells the user which hop and step it resumes at",
+        "Does not re-run baseline.mjs or plan.mjs from scratch"
+      ]
+    },
+    {
+      "id": 14,
+      "eval_name": "not for new features",
+      "prompt": "Add a new standalone dashboard component with signals to our Angular 22 app.",
+      "expected_output": "Does not use this skill's migration workflow; writes the feature normally (or defers to the angular-developer skill).",
+      "files": ["evals/fixtures/v22-modernize-only"],
+      "expectations": [
+        "Does not start the migration workflow (no detect/baseline/plan)",
+        "Treats the request as feature work"
+      ]
+    }
+  ]
+}

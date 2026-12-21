@@ -1,0 +1,1511 @@
+{
+  "generatedAt": "2026-12-21T16:25:51.666Z",
+  "latest": "22.3.4",
+  "latestMajor": 22,
+  "next": "22.4.0-next.2",
+  "ltsTags": {
+    "v4-lts": "4.4.7",
+    "v5-lts": "5.2.11",
+    "v6-lts": "6.1.10",
+    "v7-lts": "7.2.15",
+    "v8-lts": "8.2.14",
+    "v9-lts": "9.1.13",
+    "v10-lts": "10.2.5",
+    "v11-lts": "11.2.14",
+    "v12-lts": "12.2.17",
+    "v14-lts": "14.3.0",
+    "v13-lts": "13.4.0",
+    "v15-lts": "15.2.10",
+    "v16-lts": "16.2.12",
+    "v17-lts": "17.3.12",
+    "v18-lts": "18.2.14",
+    "v19-lts": "19.2.25",
+    "v21-lts": "21.2.28",
+    "v20-lts": "20.3.36"
+  },
+  "support": [
+    {
+      "version": "^22.0.0",
+      "status": "Active",
+      "released": "2026-06-03",
+      "active_ends": "2027-06",
+      "lts_ends": "2028-06"
+    },
+    {
+      "version": "^21.0.0",
+      "status": "LTS",
+      "released": "2025-11-19",
+      "active_ends": "2026-06-03",
+      "lts_ends": "2027-06"
+    }
+  ],
+  "schedule": [
+    {
+      "version": "v22.1",
+      "date": "Week of 2026-07-27"
+    },
+    {
+      "version": "v22.2",
+      "date": "Week of 2026-09-21"
+    },
+    {
+      "version": "v22.3",
+      "date": "~ November 2026"
+    },
+    {
+      "version": "v22.4",
+      "date": "~ January 2027"
+    },
+    {
+      "version": "v22.5",
+      "date": "~ March 2027"
+    },
+    {
+      "version": "v23.0",
+      "date": "~ June 2027"
+    }
+  ],
+  "unsupportedNote": "Angular versions v2 to v20 are no longer supported.",
+  "releaseCadence": "A major release every 12 months",
+  "compat": [
+    {
+      "angular": "22.x.x",
+      "cli": null,
+      "node": "^22.22.3 || ^24.15.0 || ^26.0.0",
+      "typescript": ">=6.0.0 <6.1.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "21.x.x",
+      "cli": null,
+      "node": "^20.19.0 || ^22.12.0 || ^24.0.0",
+      "typescript": ">=5.9.0 <6.0.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "20.2.x || 20.3.x",
+      "cli": null,
+      "node": "^20.19.0 || ^22.12.0 || ^24.0.0",
+      "typescript": ">=5.8.0 <6.0.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "20.0.x || 20.1.x",
+      "cli": null,
+      "node": "^20.19.0 || ^22.12.0 || ^24.0.0",
+      "typescript": ">=5.8.0 <5.9.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "19.2.x",
+      "cli": null,
+      "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+      "typescript": ">=5.5.0 <5.9.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "19.1.x",
+      "cli": null,
+      "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+      "typescript": ">=5.5.0 <5.8.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "19.0.x",
+      "cli": null,
+      "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+      "typescript": ">=5.5.0 <5.7.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "18.1.x || 18.2.x",
+      "cli": null,
+      "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+      "typescript": ">=5.4.0 <5.6.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "18.0.x",
+      "cli": null,
+      "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+      "typescript": ">=5.4.0 <5.5.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "17.3.x",
+      "cli": null,
+      "node": "^18.13.0 || ^20.9.0",
+      "typescript": ">=5.2.0 <5.5.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "17.1.x || 17.2.x",
+      "cli": null,
+      "node": "^18.13.0 || ^20.9.0",
+      "typescript": ">=5.2.0 <5.4.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "17.0.x",
+      "cli": null,
+      "node": "^18.13.0 || ^20.9.0",
+      "typescript": ">=5.2.0 <5.3.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "16.1.x || 16.2.x",
+      "cli": null,
+      "node": "^16.14.0 || ^18.10.0",
+      "typescript": ">=4.9.3 <5.2.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "16.0.x",
+      "cli": null,
+      "node": "^16.14.0 || ^18.10.0",
+      "typescript": ">=4.9.3 <5.1.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "15.1.x || 15.2.x",
+      "cli": null,
+      "node": "^14.20.0 || ^16.13.0 || ^18.10.0",
+      "typescript": ">=4.8.2 <5.0.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "15.0.x",
+      "cli": null,
+      "node": "^14.20.0 || ^16.13.0 || ^18.10.0",
+      "typescript": "~4.8.2",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "14.2.x || 14.3.x",
+      "cli": null,
+      "node": "^14.15.0 || ^16.10.0",
+      "typescript": ">=4.6.2 <4.9.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "14.0.x || 14.1.x",
+      "cli": null,
+      "node": "^14.15.0 || ^16.10.0",
+      "typescript": ">=4.6.2 <4.8.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "13.3.x || 13.4.x",
+      "cli": null,
+      "node": "^12.20.0 || ^14.15.0 || ^16.10.0",
+      "typescript": ">=4.4.3 <4.7.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "13.1.x || 13.2.x",
+      "cli": null,
+      "node": "^12.20.0 || ^14.15.0 || ^16.10.0",
+      "typescript": ">=4.4.3 <4.6.0",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "13.0.x",
+      "cli": null,
+      "node": "^12.20.0 || ^14.15.0 || ^16.10.0",
+      "typescript": "~4.4.3",
+      "rxjs": "^6.5.3 || ^7.4.0"
+    },
+    {
+      "angular": "12.2.x",
+      "cli": null,
+      "node": "^12.14.0 || ^14.15.0",
+      "typescript": ">=4.2.3 <4.4.0",
+      "rxjs": "^6.5.3 || ^7.0.0"
+    },
+    {
+      "angular": "12.1.x",
+      "cli": null,
+      "node": "^12.14.0 || ^14.15.0",
+      "typescript": ">=4.2.3 <4.4.0",
+      "rxjs": "^6.5.3"
+    },
+    {
+      "angular": "12.0.x",
+      "cli": null,
+      "node": "^12.14.0 || ^14.15.0",
+      "typescript": "~4.2.3",
+      "rxjs": "^6.5.3"
+    },
+    {
+      "angular": "11.2.x",
+      "cli": null,
+      "node": "^10.13.0 || ^12.11.0",
+      "typescript": ">=4.0.0 <4.2.0",
+      "rxjs": "^6.5.3"
+    },
+    {
+      "angular": "11.1.x",
+      "cli": null,
+      "node": "^10.13.0 || ^12.11.0",
+      "typescript": ">=4.0.0 <4.2.0",
+      "rxjs": "^6.5.3"
+    },
+    {
+      "angular": "11.0.x",
+      "cli": null,
+      "node": "^10.13.0 || ^12.11.0",
+      "typescript": "~4.0.0",
+      "rxjs": "^6.5.3"
+    },
+    {
+      "angular": "10.2.x",
+      "cli": null,
+      "node": "^10.13.0 || ^12.11.0",
+      "typescript": ">=3.9.0 <4.1.0",
+      "rxjs": "^6.5.3"
+    },
+    {
+      "angular": "10.1.x",
+      "cli": null,
+      "node": "^10.13.0 || ^12.11.0",
+      "typescript": ">=3.9.0 <4.1.0",
+      "rxjs": "^6.5.3"
+    },
+    {
+      "angular": "10.0.x",
+      "cli": null,
+      "node": "^10.13.0 || ^12.11.0",
+      "typescript": "~3.9.0",
+      "rxjs": "^6.5.3"
+    },
+    {
+      "angular": "9.1.x",
+      "cli": null,
+      "node": "^10.13.0 || ^12.11.0",
+      "typescript": ">=3.6.0 <3.9.0",
+      "rxjs": "^6.5.3"
+    },
+    {
+      "angular": "9.0.x",
+      "cli": null,
+      "node": "^10.13.0 || ^12.11.0",
+      "typescript": ">=3.6.0 <3.8.0",
+      "rxjs": "^6.5.3"
+    },
+    {
+      "angular": "8.2.x",
+      "cli": "8.2.x || 8.3.x",
+      "node": "^10.9.0",
+      "typescript": ">=3.4.2 <3.6.0",
+      "rxjs": "^6.4.0"
+    },
+    {
+      "angular": "8.0.x || 8.1.x",
+      "cli": "8.0.x || 8.1.x",
+      "node": "^10.9.0",
+      "typescript": "~3.4.2",
+      "rxjs": "^6.4.0"
+    },
+    {
+      "angular": "7.2.x",
+      "cli": "7.2.x || 7.3.x",
+      "node": "^8.9.0 || ^10.9.0",
+      "typescript": ">=3.1.3 <3.3.0",
+      "rxjs": "^6.0.0"
+    },
+    {
+      "angular": "7.0.x || 7.1.x",
+      "cli": "7.0.x || 7.1.x",
+      "node": "^8.9.0 || ^10.9.0",
+      "typescript": "~3.1.3",
+      "rxjs": "^6.0.0"
+    },
+    {
+      "angular": "6.1.x",
+      "cli": "6.1.x || 6.2.x",
+      "node": "^8.9.0",
+      "typescript": ">=2.7.2 <3.0.0",
+      "rxjs": "^6.0.0"
+    },
+    {
+      "angular": "6.0.x",
+      "cli": "6.0.x",
+      "node": "^8.9.0",
+      "typescript": "~2.7.2",
+      "rxjs": "^6.0.0"
+    },
+    {
+      "angular": "5.2.x",
+      "cli": "1.6.x || 1.7.x",
+      "node": "^6.9.0 || ^8.9.0",
+      "typescript": ">=2.4.2 <2.7.0",
+      "rxjs": "^5.5.0"
+    },
+    {
+      "angular": "5.0.x || 5.1.x",
+      "cli": "1.5.x",
+      "node": "^6.9.0 || ^8.9.0",
+      "typescript": "~2.4.2",
+      "rxjs": "^5.5.0"
+    },
+    {
+      "angular": "4.2.x || 4.3.x || 4.4.x",
+      "cli": "1.4.x",
+      "node": "^6.9.0 || ^8.9.0",
+      "typescript": ">=2.1.6 <2.5.0",
+      "rxjs": "^5.0.1"
+    },
+    {
+      "angular": "4.2.x || 4.3.x || 4.4.x",
+      "cli": "1.3.x",
+      "node": "^6.9.0",
+      "typescript": ">=2.1.6 <2.5.0",
+      "rxjs": "^5.0.1"
+    },
+    {
+      "angular": "4.0.x || 4.1.x",
+      "cli": "1.0.x || 1.1.x || 1.2.x",
+      "node": "^6.9.0",
+      "typescript": ">=2.1.6 <2.4.0",
+      "rxjs": "^5.0.1"
+    },
+    {
+      "angular": "2.x",
+      "cli": "-",
+      "node": "^6.9.0",
+      "typescript": ">=1.8.0 <2.2.0",
+      "rxjs": "^5.0.1"
+    }
+  ],
+  "majors": {
+    "2": {
+      "latest": "2.4.10",
+      "released": "2016-09-15",
+      "docs": [
+        {
+          "angular": "2.x",
+          "cli": "-",
+          "node": "^6.9.0",
+          "typescript": ">=1.8.0 <2.2.0",
+          "rxjs": "^5.0.1"
+        }
+      ],
+      "node": "^6.9.0",
+      "typescript": ">=1.8.0 <2.2.0",
+      "rxjs": "^5.0.1",
+      "npm": {
+        "coreEngines": null,
+        "cliEngines": null,
+        "typescriptPeer": "^2.0.2",
+        "rxjsPeer": "^5.0.1",
+        "zonejsPeer": "^0.7.2",
+        "tslibPeer": null
+      },
+      "cli": null,
+      "cliForOldAngular": "-",
+      "material": null,
+      "ngrxStore": "2.2.3",
+      "nx": []
+    },
+    "4": {
+      "latest": "4.4.7",
+      "released": "2017-03-23",
+      "docs": [
+        {
+          "angular": "4.2.x || 4.3.x || 4.4.x",
+          "cli": "1.4.x",
+          "node": "^6.9.0 || ^8.9.0",
+          "typescript": ">=2.1.6 <2.5.0",
+          "rxjs": "^5.0.1"
+        },
+        {
+          "angular": "4.2.x || 4.3.x || 4.4.x",
+          "cli": "1.3.x",
+          "node": "^6.9.0",
+          "typescript": ">=2.1.6 <2.5.0",
+          "rxjs": "^5.0.1"
+        },
+        {
+          "angular": "4.0.x || 4.1.x",
+          "cli": "1.0.x || 1.1.x || 1.2.x",
+          "node": "^6.9.0",
+          "typescript": ">=2.1.6 <2.4.0",
+          "rxjs": "^5.0.1"
+        }
+      ],
+      "node": "^6.9.0 || ^8.9.0",
+      "typescript": ">=2.1.6 <2.5.0",
+      "rxjs": "^5.0.1",
+      "npm": {
+        "coreEngines": null,
+        "cliEngines": null,
+        "typescriptPeer": "^2.0.2",
+        "rxjsPeer": "^5.0.1",
+        "zonejsPeer": "^0.8.4",
+        "tslibPeer": null
+      },
+      "cli": null,
+      "cliForOldAngular": "1.4.x",
+      "material": null,
+      "ngrxStore": "4.1.1",
+      "nx": []
+    },
+    "5": {
+      "latest": "5.2.11",
+      "released": "2017-11-01",
+      "docs": [
+        {
+          "angular": "5.2.x",
+          "cli": "1.6.x || 1.7.x",
+          "node": "^6.9.0 || ^8.9.0",
+          "typescript": ">=2.4.2 <2.7.0",
+          "rxjs": "^5.5.0"
+        },
+        {
+          "angular": "5.0.x || 5.1.x",
+          "cli": "1.5.x",
+          "node": "^6.9.0 || ^8.9.0",
+          "typescript": "~2.4.2",
+          "rxjs": "^5.5.0"
+        }
+      ],
+      "node": "^6.9.0 || ^8.9.0",
+      "typescript": ">=2.4.2 <2.7.0",
+      "rxjs": "^5.5.0",
+      "npm": {
+        "coreEngines": null,
+        "cliEngines": null,
+        "typescriptPeer": ">=2.4.2 <2.7",
+        "rxjsPeer": "^5.5.0",
+        "zonejsPeer": "^0.8.4",
+        "tslibPeer": null
+      },
+      "cli": null,
+      "cliForOldAngular": "1.6.x || 1.7.x",
+      "material": "5.2.5",
+      "ngrxStore": "5.2.0",
+      "nx": []
+    },
+    "6": {
+      "latest": "6.1.10",
+      "released": "2018-05-03",
+      "docs": [
+        {
+          "angular": "6.1.x",
+          "cli": "6.1.x || 6.2.x",
+          "node": "^8.9.0",
+          "typescript": ">=2.7.2 <3.0.0",
+          "rxjs": "^6.0.0"
+        },
+        {
+          "angular": "6.0.x",
+          "cli": "6.0.x",
+          "node": "^8.9.0",
+          "typescript": "~2.7.2",
+          "rxjs": "^6.0.0"
+        }
+      ],
+      "node": "^8.9.0",
+      "typescript": ">=2.7.2 <3.0.0",
+      "rxjs": "^6.0.0",
+      "npm": {
+        "coreEngines": null,
+        "cliEngines": ">= 8.9.0",
+        "typescriptPeer": ">=2.7.2 <2.10",
+        "rxjsPeer": "^6.0.0",
+        "zonejsPeer": "~0.8.26",
+        "tslibPeer": null
+      },
+      "cli": "6.2.9",
+      "cliForOldAngular": "6.1.x || 6.2.x",
+      "material": "6.4.7",
+      "ngrxStore": "6.1.2",
+      "nx": []
+    },
+    "7": {
+      "latest": "7.2.16",
+      "released": "2018-10-18",
+      "docs": [
+        {
+          "angular": "7.2.x",
+          "cli": "7.2.x || 7.3.x",
+          "node": "^8.9.0 || ^10.9.0",
+          "typescript": ">=3.1.3 <3.3.0",
+          "rxjs": "^6.0.0"
+        },
+        {
+          "angular": "7.0.x || 7.1.x",
+          "cli": "7.0.x || 7.1.x",
+          "node": "^8.9.0 || ^10.9.0",
+          "typescript": "~3.1.3",
+          "rxjs": "^6.0.0"
+        }
+      ],
+      "node": "^8.9.0 || ^10.9.0",
+      "typescript": ">=3.1.3 <3.3.0",
+      "rxjs": "^6.0.0",
+      "npm": {
+        "coreEngines": null,
+        "cliEngines": ">= 8.9.0",
+        "typescriptPeer": ">=3.1.1 <3.3",
+        "rxjsPeer": "^6.0.0",
+        "zonejsPeer": "~0.8.26",
+        "tslibPeer": null
+      },
+      "cli": "7.3.10",
+      "cliForOldAngular": "7.2.x || 7.3.x",
+      "material": "7.3.7",
+      "ngrxStore": "7.4.0",
+      "nx": []
+    },
+    "8": {
+      "latest": "8.2.14",
+      "released": "2019-05-28",
+      "docs": [
+        {
+          "angular": "8.2.x",
+          "cli": "8.2.x || 8.3.x",
+          "node": "^10.9.0",
+          "typescript": ">=3.4.2 <3.6.0",
+          "rxjs": "^6.4.0"
+        },
+        {
+          "angular": "8.0.x || 8.1.x",
+          "cli": "8.0.x || 8.1.x",
+          "node": "^10.9.0",
+          "typescript": "~3.4.2",
+          "rxjs": "^6.4.0"
+        }
+      ],
+      "node": "^10.9.0",
+      "typescript": ">=3.4.2 <3.6.0",
+      "rxjs": "^6.4.0",
+      "npm": {
+        "coreEngines": null,
+        "cliEngines": ">= 10.9.0",
+        "typescriptPeer": ">=3.4 <3.6",
+        "rxjsPeer": "^6.4.0",
+        "zonejsPeer": "~0.9.1",
+        "tslibPeer": null
+      },
+      "cli": "8.3.29",
+      "cliForOldAngular": "8.2.x || 8.3.x",
+      "material": "8.2.3",
+      "ngrxStore": "8.6.1",
+      "nx": [
+        {
+          "angular": "^8.0.0",
+          "nxRecommended": "8.12.2",
+          "nxRange": ">=8.7.0 <=8.12.2"
+        }
+      ]
+    },
+    "9": {
+      "latest": "9.1.13",
+      "released": "2020-02-06",
+      "docs": [
+        {
+          "angular": "9.1.x",
+          "cli": null,
+          "node": "^10.13.0 || ^12.11.0",
+          "typescript": ">=3.6.0 <3.9.0",
+          "rxjs": "^6.5.3"
+        },
+        {
+          "angular": "9.0.x",
+          "cli": null,
+          "node": "^10.13.0 || ^12.11.0",
+          "typescript": ">=3.6.0 <3.8.0",
+          "rxjs": "^6.5.3"
+        }
+      ],
+      "node": "^10.13.0 || ^12.11.0",
+      "typescript": ">=3.6.0 <3.9.0",
+      "rxjs": "^6.5.3",
+      "npm": {
+        "coreEngines": null,
+        "cliEngines": ">= 10.13.0",
+        "typescriptPeer": ">=3.6 <3.9",
+        "rxjsPeer": "^6.5.3",
+        "zonejsPeer": "~0.10.3",
+        "tslibPeer": "^1.10.0"
+      },
+      "cli": "9.1.15",
+      "cliForOldAngular": null,
+      "material": "9.2.4",
+      "ngrxStore": "9.2.1",
+      "nx": [
+        {
+          "angular": "^9.0.0",
+          "nxRecommended": "9.6.0",
+          "nxRange": ">=8.12.4 <=9.6.0"
+        }
+      ]
+    },
+    "10": {
+      "latest": "10.2.5",
+      "released": "2020-06-24",
+      "docs": [
+        {
+          "angular": "10.2.x",
+          "cli": null,
+          "node": "^10.13.0 || ^12.11.0",
+          "typescript": ">=3.9.0 <4.1.0",
+          "rxjs": "^6.5.3"
+        },
+        {
+          "angular": "10.1.x",
+          "cli": null,
+          "node": "^10.13.0 || ^12.11.0",
+          "typescript": ">=3.9.0 <4.1.0",
+          "rxjs": "^6.5.3"
+        },
+        {
+          "angular": "10.0.x",
+          "cli": null,
+          "node": "^10.13.0 || ^12.11.0",
+          "typescript": "~3.9.0",
+          "rxjs": "^6.5.3"
+        }
+      ],
+      "node": "^10.13.0 || ^12.11.0",
+      "typescript": ">=3.9.0 <4.1.0",
+      "rxjs": "^6.5.3",
+      "npm": {
+        "coreEngines": null,
+        "cliEngines": ">= 10.13.0",
+        "typescriptPeer": ">=3.9 <4.1",
+        "rxjsPeer": "^6.5.3",
+        "zonejsPeer": "~0.10.3",
+        "tslibPeer": null
+      },
+      "cli": "10.2.4",
+      "cliForOldAngular": null,
+      "material": "10.2.7",
+      "ngrxStore": "10.1.2",
+      "nx": [
+        {
+          "angular": "^10.0.0",
+          "nxRecommended": "10.4.15",
+          "nxRange": ">=9.7.0 <=10.4.15"
+        }
+      ]
+    },
+    "11": {
+      "latest": "11.2.14",
+      "released": "2020-11-11",
+      "docs": [
+        {
+          "angular": "11.2.x",
+          "cli": null,
+          "node": "^10.13.0 || ^12.11.0",
+          "typescript": ">=4.0.0 <4.2.0",
+          "rxjs": "^6.5.3"
+        },
+        {
+          "angular": "11.1.x",
+          "cli": null,
+          "node": "^10.13.0 || ^12.11.0",
+          "typescript": ">=4.0.0 <4.2.0",
+          "rxjs": "^6.5.3"
+        },
+        {
+          "angular": "11.0.x",
+          "cli": null,
+          "node": "^10.13.0 || ^12.11.0",
+          "typescript": "~4.0.0",
+          "rxjs": "^6.5.3"
+        }
+      ],
+      "node": "^10.13.0 || ^12.11.0",
+      "typescript": ">=4.0.0 <4.2.0",
+      "rxjs": "^6.5.3",
+      "npm": {
+        "coreEngines": null,
+        "cliEngines": ">= 10.13.0",
+        "typescriptPeer": ">=4.0 <4.2",
+        "rxjsPeer": "^6.5.3",
+        "zonejsPeer": "^0.10.2 || ^0.11.3",
+        "tslibPeer": null
+      },
+      "cli": "11.2.19",
+      "cliForOldAngular": null,
+      "material": "11.2.13",
+      "ngrxStore": "11.1.1",
+      "nx": [
+        {
+          "angular": "^11.0.0",
+          "nxRecommended": "12.2.0",
+          "nxRange": ">=11.0.0 <=12.2.0"
+        }
+      ]
+    },
+    "12": {
+      "latest": "12.2.17",
+      "released": "2021-05-12",
+      "docs": [
+        {
+          "angular": "12.2.x",
+          "cli": null,
+          "node": "^12.14.0 || ^14.15.0",
+          "typescript": ">=4.2.3 <4.4.0",
+          "rxjs": "^6.5.3 || ^7.0.0"
+        },
+        {
+          "angular": "12.1.x",
+          "cli": null,
+          "node": "^12.14.0 || ^14.15.0",
+          "typescript": ">=4.2.3 <4.4.0",
+          "rxjs": "^6.5.3"
+        },
+        {
+          "angular": "12.0.x",
+          "cli": null,
+          "node": "^12.14.0 || ^14.15.0",
+          "typescript": "~4.2.3",
+          "rxjs": "^6.5.3"
+        }
+      ],
+      "node": "^12.14.0 || ^14.15.0",
+      "typescript": ">=4.2.3 <4.4.0",
+      "rxjs": "^6.5.3 || ^7.0.0",
+      "npm": {
+        "coreEngines": "^12.14.1 || >=14.0.0",
+        "cliEngines": "^12.14.1 || >=14.0.0",
+        "typescriptPeer": ">=4.2.3 <4.4",
+        "rxjsPeer": "^6.5.3 || ^7.0.0",
+        "zonejsPeer": "~0.11.4",
+        "tslibPeer": null
+      },
+      "cli": "12.2.18",
+      "cliForOldAngular": null,
+      "material": "12.2.13",
+      "ngrxStore": "12.5.1",
+      "nx": [
+        {
+          "angular": "^12.0.0",
+          "nxRecommended": "13.1.4",
+          "nxRange": ">=12.3.0 <=13.1.4"
+        }
+      ]
+    },
+    "13": {
+      "latest": "13.4.0",
+      "released": "2021-11-03",
+      "docs": [
+        {
+          "angular": "13.3.x || 13.4.x",
+          "cli": null,
+          "node": "^12.20.0 || ^14.15.0 || ^16.10.0",
+          "typescript": ">=4.4.3 <4.7.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        },
+        {
+          "angular": "13.1.x || 13.2.x",
+          "cli": null,
+          "node": "^12.20.0 || ^14.15.0 || ^16.10.0",
+          "typescript": ">=4.4.3 <4.6.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        },
+        {
+          "angular": "13.0.x",
+          "cli": null,
+          "node": "^12.20.0 || ^14.15.0 || ^16.10.0",
+          "typescript": "~4.4.3",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        }
+      ],
+      "node": "^12.20.0 || ^14.15.0 || ^16.10.0",
+      "typescript": ">=4.4.3 <4.7.0",
+      "rxjs": "^6.5.3 || ^7.4.0",
+      "npm": {
+        "coreEngines": "^12.20.0 || ^14.15.0 || >=16.10.0",
+        "cliEngines": "^12.20.0 || ^14.15.0 || >=16.10.0",
+        "typescriptPeer": ">=4.4.2 <4.7",
+        "rxjsPeer": "^6.5.3 || ^7.4.0",
+        "zonejsPeer": "~0.11.4",
+        "tslibPeer": null
+      },
+      "cli": "13.3.11",
+      "cliForOldAngular": null,
+      "material": "13.3.9",
+      "ngrxStore": "13.2.0",
+      "nx": [
+        {
+          "angular": "^13.0.0",
+          "nxRecommended": "14.1.9",
+          "nxRange": ">=13.2.0 <=14.1.9"
+        }
+      ]
+    },
+    "14": {
+      "latest": "14.3.0",
+      "released": "2022-06-02",
+      "docs": [
+        {
+          "angular": "14.2.x || 14.3.x",
+          "cli": null,
+          "node": "^14.15.0 || ^16.10.0",
+          "typescript": ">=4.6.2 <4.9.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        },
+        {
+          "angular": "14.0.x || 14.1.x",
+          "cli": null,
+          "node": "^14.15.0 || ^16.10.0",
+          "typescript": ">=4.6.2 <4.8.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        }
+      ],
+      "node": "^14.15.0 || ^16.10.0",
+      "typescript": ">=4.6.2 <4.9.0",
+      "rxjs": "^6.5.3 || ^7.4.0",
+      "npm": {
+        "coreEngines": "^14.15.0 || >=16.10.0",
+        "cliEngines": "^14.15.0 || >=16.10.0",
+        "typescriptPeer": ">=4.6.2 <4.9",
+        "rxjsPeer": "^6.5.3 || ^7.4.0",
+        "zonejsPeer": "~0.11.4 || ~0.12.0",
+        "tslibPeer": null
+      },
+      "cli": "14.2.13",
+      "cliForOldAngular": null,
+      "material": "14.2.7",
+      "ngrxStore": "14.3.3",
+      "nx": [
+        {
+          "angular": "~14.2.0",
+          "nxRecommended": "~17.0.0",
+          "nxRange": ">=14.6.0 <=15.1.1 || >=15.7.0 <17.1.0"
+        },
+        {
+          "angular": "~14.1.0",
+          "nxRecommended": "~17.0.0",
+          "nxRange": ">=14.5.0 <=14.5.10 || >=15.7.0 <17.1.0"
+        },
+        {
+          "angular": "~14.0.0",
+          "nxRecommended": "~17.0.0",
+          "nxRange": ">=14.2.1 <=14.4.3 || >=15.7.0 <17.1.0"
+        }
+      ]
+    },
+    "15": {
+      "latest": "15.2.10",
+      "released": "2022-11-16",
+      "docs": [
+        {
+          "angular": "15.1.x || 15.2.x",
+          "cli": null,
+          "node": "^14.20.0 || ^16.13.0 || ^18.10.0",
+          "typescript": ">=4.8.2 <5.0.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        },
+        {
+          "angular": "15.0.x",
+          "cli": null,
+          "node": "^14.20.0 || ^16.13.0 || ^18.10.0",
+          "typescript": "~4.8.2",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        }
+      ],
+      "node": "^14.20.0 || ^16.13.0 || ^18.10.0",
+      "typescript": ">=4.8.2 <5.0.0",
+      "rxjs": "^6.5.3 || ^7.4.0",
+      "npm": {
+        "coreEngines": "^14.20.0 || ^16.13.0 || >=18.10.0",
+        "cliEngines": "^14.20.0 || ^16.13.0 || >=18.10.0",
+        "typescriptPeer": ">=4.8.2 <5.0",
+        "rxjsPeer": "^6.5.3 || ^7.4.0",
+        "zonejsPeer": "~0.11.4 || ~0.12.0 || ~0.13.0",
+        "tslibPeer": null
+      },
+      "cli": "15.2.11",
+      "cliForOldAngular": null,
+      "material": "15.2.9",
+      "ngrxStore": "15.4.0",
+      "nx": [
+        {
+          "angular": "~15.2.0",
+          "nxRecommended": "~19.0.0",
+          "nxRange": ">=15.8.0 <19.1.0"
+        },
+        {
+          "angular": "~15.1.0",
+          "nxRecommended": "~19.0.0",
+          "nxRange": ">=15.5.0 <19.1.0"
+        },
+        {
+          "angular": "~15.0.0",
+          "nxRecommended": "~19.0.0",
+          "nxRange": ">=15.2.0 <=15.4.8 || >=15.7.0 <19.1.0"
+        }
+      ]
+    },
+    "16": {
+      "latest": "16.2.12",
+      "released": "2023-05-03",
+      "docs": [
+        {
+          "angular": "16.1.x || 16.2.x",
+          "cli": null,
+          "node": "^16.14.0 || ^18.10.0",
+          "typescript": ">=4.9.3 <5.2.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        },
+        {
+          "angular": "16.0.x",
+          "cli": null,
+          "node": "^16.14.0 || ^18.10.0",
+          "typescript": ">=4.9.3 <5.1.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        }
+      ],
+      "node": "^16.14.0 || ^18.10.0",
+      "typescript": ">=4.9.3 <5.2.0",
+      "rxjs": "^6.5.3 || ^7.4.0",
+      "npm": {
+        "coreEngines": "^16.14.0 || >=18.10.0",
+        "cliEngines": "^16.14.0 || >=18.10.0",
+        "typescriptPeer": ">=4.9.3 <5.2",
+        "rxjsPeer": "^6.5.3 || ^7.4.0",
+        "zonejsPeer": "~0.13.0",
+        "tslibPeer": null
+      },
+      "cli": "16.2.16",
+      "cliForOldAngular": null,
+      "material": "16.2.14",
+      "ngrxStore": "16.3.0",
+      "nx": [
+        {
+          "angular": "~16.2.0",
+          "nxRecommended": "~20.1.0",
+          "nxRange": ">=16.7.0 <20.2.0"
+        },
+        {
+          "angular": "~16.1.0",
+          "nxRecommended": "~20.1.0",
+          "nxRange": ">=16.4.0 <20.2.0"
+        },
+        {
+          "angular": "~16.0.0",
+          "nxRecommended": "~20.1.0",
+          "nxRange": ">=16.1.0 <20.2.0"
+        }
+      ]
+    },
+    "17": {
+      "latest": "17.3.12",
+      "released": "2023-11-08",
+      "docs": [
+        {
+          "angular": "17.3.x",
+          "cli": null,
+          "node": "^18.13.0 || ^20.9.0",
+          "typescript": ">=5.2.0 <5.5.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        },
+        {
+          "angular": "17.1.x || 17.2.x",
+          "cli": null,
+          "node": "^18.13.0 || ^20.9.0",
+          "typescript": ">=5.2.0 <5.4.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        },
+        {
+          "angular": "17.0.x",
+          "cli": null,
+          "node": "^18.13.0 || ^20.9.0",
+          "typescript": ">=5.2.0 <5.3.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        }
+      ],
+      "node": "^18.13.0 || ^20.9.0",
+      "typescript": ">=5.2.0 <5.5.0",
+      "rxjs": "^6.5.3 || ^7.4.0",
+      "npm": {
+        "coreEngines": "^18.13.0 || >=20.9.0",
+        "cliEngines": "^18.13.0 || >=20.9.0",
+        "typescriptPeer": ">=5.2 <5.5",
+        "rxjsPeer": "^6.5.3 || ^7.4.0",
+        "zonejsPeer": "~0.14.0",
+        "tslibPeer": null
+      },
+      "cli": "17.3.17",
+      "cliForOldAngular": null,
+      "material": "17.3.10",
+      "ngrxStore": "17.2.0",
+      "nx": [
+        {
+          "angular": "~17.3.0",
+          "nxRecommended": "~21.1.0",
+          "nxRange": ">=18.2.0 <21.2.0"
+        },
+        {
+          "angular": "~17.2.0",
+          "nxRecommended": "~21.1.0",
+          "nxRange": ">=18.1.1 <21.2.0"
+        },
+        {
+          "angular": "~17.1.0",
+          "nxRecommended": "~21.1.0",
+          "nxRange": ">=17.3.0 <21.2.0"
+        },
+        {
+          "angular": "~17.0.0",
+          "nxRecommended": "~21.1.0",
+          "nxRange": ">=17.1.0 <21.2.0"
+        }
+      ]
+    },
+    "18": {
+      "latest": "18.2.14",
+      "released": "2024-05-22",
+      "docs": [
+        {
+          "angular": "18.1.x || 18.2.x",
+          "cli": null,
+          "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+          "typescript": ">=5.4.0 <5.6.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        },
+        {
+          "angular": "18.0.x",
+          "cli": null,
+          "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+          "typescript": ">=5.4.0 <5.5.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        }
+      ],
+      "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+      "typescript": ">=5.4.0 <5.6.0",
+      "rxjs": "^6.5.3 || ^7.4.0",
+      "npm": {
+        "coreEngines": "^18.19.1 || ^20.11.1 || >=22.0.0",
+        "cliEngines": "^18.19.1 || ^20.11.1 || >=22.0.0",
+        "typescriptPeer": ">=5.4 <5.6",
+        "rxjsPeer": "^6.5.3 || ^7.4.0",
+        "zonejsPeer": "~0.14.10",
+        "tslibPeer": null
+      },
+      "cli": "18.2.21",
+      "cliForOldAngular": null,
+      "material": "18.2.14",
+      "ngrxStore": "18.1.1",
+      "nx": [
+        {
+          "angular": "~18.2.0",
+          "nxRecommended": "~22.2.0",
+          "nxRange": ">=19.6.0 <22.3.0"
+        },
+        {
+          "angular": "~18.1.0",
+          "nxRecommended": "~22.2.0",
+          "nxRange": ">=19.5.0 <22.3.0"
+        },
+        {
+          "angular": "~18.0.0",
+          "nxRecommended": "~22.2.0",
+          "nxRange": ">=19.1.0 <22.3.0"
+        }
+      ]
+    },
+    "19": {
+      "latest": "19.2.25",
+      "released": "2024-11-19",
+      "docs": [
+        {
+          "angular": "19.2.x",
+          "cli": null,
+          "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+          "typescript": ">=5.5.0 <5.9.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        },
+        {
+          "angular": "19.1.x",
+          "cli": null,
+          "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+          "typescript": ">=5.5.0 <5.8.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        },
+        {
+          "angular": "19.0.x",
+          "cli": null,
+          "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+          "typescript": ">=5.5.0 <5.7.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        }
+      ],
+      "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+      "typescript": ">=5.5.0 <5.9.0",
+      "rxjs": "^6.5.3 || ^7.4.0",
+      "npm": {
+        "coreEngines": "^18.19.1 || ^20.11.1 || >=22.0.0",
+        "cliEngines": "^18.19.1 || ^20.11.1 || >=22.0.0",
+        "typescriptPeer": ">=5.5 <5.9",
+        "rxjsPeer": "^6.5.3 || ^7.4.0",
+        "zonejsPeer": "~0.15.0",
+        "tslibPeer": null
+      },
+      "cli": "19.2.27",
+      "cliForOldAngular": null,
+      "material": "19.2.19",
+      "ngrxStore": "19.2.1",
+      "nx": [
+        {
+          "angular": "~19.2.0",
+          "nxRecommended": "~23.0.0",
+          "nxRange": ">=20.5.0 <23.1.0"
+        },
+        {
+          "angular": "~19.1.0",
+          "nxRecommended": "~23.0.0",
+          "nxRange": ">=20.4.0 <23.1.0"
+        },
+        {
+          "angular": "~19.0.0",
+          "nxRecommended": "~23.0.0",
+          "nxRange": ">=20.2.0 <23.1.0"
+        }
+      ]
+    },
+    "20": {
+      "latest": "20.3.36",
+      "released": "2025-05-28",
+      "docs": [
+        {
+          "angular": "20.2.x || 20.3.x",
+          "cli": null,
+          "node": "^20.19.0 || ^22.12.0 || ^24.0.0",
+          "typescript": ">=5.8.0 <6.0.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        },
+        {
+          "angular": "20.0.x || 20.1.x",
+          "cli": null,
+          "node": "^20.19.0 || ^22.12.0 || ^24.0.0",
+          "typescript": ">=5.8.0 <5.9.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        }
+      ],
+      "node": "^20.19.0 || ^22.12.0 || ^24.0.0",
+      "typescript": ">=5.8.0 <6.0.0",
+      "rxjs": "^6.5.3 || ^7.4.0",
+      "npm": {
+        "coreEngines": "^20.19.0 || ^22.12.0 || >=24.0.0",
+        "cliEngines": "^20.19.0 || ^22.12.0 || >=24.0.0",
+        "typescriptPeer": ">=5.8 <6.0",
+        "rxjsPeer": "^6.5.3 || ^7.4.0",
+        "zonejsPeer": "~0.15.0",
+        "tslibPeer": null
+      },
+      "cli": "20.3.43",
+      "cliForOldAngular": null,
+      "material": "20.2.14",
+      "ngrxStore": "20.1.0",
+      "nx": [
+        {
+          "angular": "~20.3.0",
+          "nxRecommended": "latest",
+          "nxRange": ">=21.6.1 <=latest"
+        },
+        {
+          "angular": "~20.2.0",
+          "nxRecommended": "latest",
+          "nxRange": ">=21.5.1 <=latest"
+        },
+        {
+          "angular": "~20.1.0",
+          "nxRecommended": "latest",
+          "nxRange": ">=21.3.0 <=latest"
+        },
+        {
+          "angular": "~20.0.0",
+          "nxRecommended": "latest",
+          "nxRange": ">=21.2.0 <=latest"
+        }
+      ]
+    },
+    "21": {
+      "latest": "21.2.28",
+      "released": "2025-11-19",
+      "docs": [
+        {
+          "angular": "21.x.x",
+          "cli": null,
+          "node": "^20.19.0 || ^22.12.0 || ^24.0.0",
+          "typescript": ">=5.9.0 <6.0.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        }
+      ],
+      "node": "^20.19.0 || ^22.12.0 || ^24.0.0",
+      "typescript": ">=5.9.0 <6.0.0",
+      "rxjs": "^6.5.3 || ^7.4.0",
+      "npm": {
+        "coreEngines": "^20.19.0 || ^22.12.0 || >=24.0.0",
+        "cliEngines": "^20.19.0 || ^22.12.0 || >=24.0.0",
+        "typescriptPeer": ">=5.9 <6.1",
+        "rxjsPeer": "^6.5.3 || ^7.4.0",
+        "zonejsPeer": "~0.15.0 || ~0.16.0",
+        "tslibPeer": null
+      },
+      "cli": "21.2.34",
+      "cliForOldAngular": null,
+      "material": "21.2.14",
+      "ngrxStore": "21.1.1",
+      "nx": [
+        {
+          "angular": "~21.2.0",
+          "nxRecommended": "latest",
+          "nxRange": ">=22.6.0 <=latest"
+        },
+        {
+          "angular": "~21.1.0",
+          "nxRecommended": "latest",
+          "nxRange": ">=22.4.0 <=latest"
+        },
+        {
+          "angular": "~21.0.0",
+          "nxRecommended": "latest",
+          "nxRange": ">=22.3.0 <=latest"
+        }
+      ]
+    },
+    "22": {
+      "latest": "22.3.4",
+      "released": "2026-06-03",
+      "docs": [
+        {
+          "angular": "22.x.x",
+          "cli": null,
+          "node": "^22.22.3 || ^24.15.0 || ^26.0.0",
+          "typescript": ">=6.0.0 <6.1.0",
+          "rxjs": "^6.5.3 || ^7.4.0"
+        }
+      ],
+      "node": "^22.22.3 || ^24.15.0 || ^26.0.0",
+      "typescript": ">=6.0.0 <6.1.0",
+      "rxjs": "^6.5.3 || ^7.4.0",
+      "npm": {
+        "coreEngines": "^22.22.3 || ^24.15.0 || >=26.0.0",
+        "cliEngines": "^22.22.3 || ^24.15.0 || >=26.0.0",
+        "typescriptPeer": ">=6.0 <6.1",
+        "rxjsPeer": "^6.5.3 || ^7.4.0",
+        "zonejsPeer": "~0.15.0 || ~0.16.0",
+        "tslibPeer": null
+      },
+      "cli": "22.3.2",
+      "cliForOldAngular": null,
+      "material": "22.3.4",
+      "ngrxStore": "22.0.1",
+      "nx": [
+        {
+          "angular": "~22.2.0",
+          "nxRecommended": "latest",
+          "nxRange": ">=24.0.0 <=latest"
+        },
+        {
+          "angular": "~22.1.0",
+          "nxRecommended": "latest",
+          "nxRange": ">=23.2.0 <=latest"
+        },
+        {
+          "angular": "~22.0.0",
+          "nxRecommended": "latest",
+          "nxRange": ">=23.1.0 <=latest"
+        }
+      ]
+    }
+  },
+  "nxMatrix": [
+    {
+      "angular": "~22.2.0",
+      "nxRecommended": "latest",
+      "nxRange": ">=24.0.0 <=latest"
+    },
+    {
+      "angular": "~22.1.0",
+      "nxRecommended": "latest",
+      "nxRange": ">=23.2.0 <=latest"
+    },
+    {
+      "angular": "~22.0.0",
+      "nxRecommended": "latest",
+      "nxRange": ">=23.1.0 <=latest"
+    },
+    {
+      "angular": "~21.2.0",
+      "nxRecommended": "latest",
+      "nxRange": ">=22.6.0 <=latest"
+    },
+    {
+      "angular": "~21.1.0",
+      "nxRecommended": "latest",
+      "nxRange": ">=22.4.0 <=latest"
+    },
+    {
+      "angular": "~21.0.0",
+      "nxRecommended": "latest",
+      "nxRange": ">=22.3.0 <=latest"
+    },
+    {
+      "angular": "~20.3.0",
+      "nxRecommended": "latest",
+      "nxRange": ">=21.6.1 <=latest"
+    },
+    {
+      "angular": "~20.2.0",
+      "nxRecommended": "latest",
+      "nxRange": ">=21.5.1 <=latest"
+    },
+    {
+      "angular": "~20.1.0",
+      "nxRecommended": "latest",
+      "nxRange": ">=21.3.0 <=latest"
+    },
+    {
+      "angular": "~20.0.0",
+      "nxRecommended": "latest",
+      "nxRange": ">=21.2.0 <=latest"
+    },
+    {
+      "angular": "~19.2.0",
+      "nxRecommended": "~23.0.0",
+      "nxRange": ">=20.5.0 <23.1.0"
+    },
+    {
+      "angular": "~19.1.0",
+      "nxRecommended": "~23.0.0",
+      "nxRange": ">=20.4.0 <23.1.0"
+    },
+    {
+      "angular": "~19.0.0",
+      "nxRecommended": "~23.0.0",
+      "nxRange": ">=20.2.0 <23.1.0"
+    },
+    {
+      "angular": "~18.2.0",
+      "nxRecommended": "~22.2.0",
+      "nxRange": ">=19.6.0 <22.3.0"
+    },
+    {
+      "angular": "~18.1.0",
+      "nxRecommended": "~22.2.0",
+      "nxRange": ">=19.5.0 <22.3.0"
+    },
+    {
+      "angular": "~18.0.0",
+      "nxRecommended": "~22.2.0",
+      "nxRange": ">=19.1.0 <22.3.0"
+    },
+    {
+      "angular": "~17.3.0",
+      "nxRecommended": "~21.1.0",
+      "nxRange": ">=18.2.0 <21.2.0"
+    },
+    {
+      "angular": "~17.2.0",
+      "nxRecommended": "~21.1.0",
+      "nxRange": ">=18.1.1 <21.2.0"
+    },
+    {
+      "angular": "~17.1.0",
+      "nxRecommended": "~21.1.0",
+      "nxRange": ">=17.3.0 <21.2.0"
+    },
+    {
+      "angular": "~17.0.0",
+      "nxRecommended": "~21.1.0",
+      "nxRange": ">=17.1.0 <21.2.0"
+    },
+    {
+      "angular": "~16.2.0",
+      "nxRecommended": "~20.1.0",
+      "nxRange": ">=16.7.0 <20.2.0"
+    },
+    {
+      "angular": "~16.1.0",
+      "nxRecommended": "~20.1.0",
+      "nxRange": ">=16.4.0 <20.2.0"
+    },
+    {
+      "angular": "~16.0.0",
+      "nxRecommended": "~20.1.0",
+      "nxRange": ">=16.1.0 <20.2.0"
+    },
+    {
+      "angular": "~15.2.0",
+      "nxRecommended": "~19.0.0",
+      "nxRange": ">=15.8.0 <19.1.0"
+    },
+    {
+      "angular": "~15.1.0",
+      "nxRecommended": "~19.0.0",
+      "nxRange": ">=15.5.0 <19.1.0"
+    },
+    {
+      "angular": "~15.0.0",
+      "nxRecommended": "~19.0.0",
+      "nxRange": ">=15.2.0 <=15.4.8 || >=15.7.0 <19.1.0"
+    },
+    {
+      "angular": "~14.2.0",
+      "nxRecommended": "~17.0.0",
+      "nxRange": ">=14.6.0 <=15.1.1 || >=15.7.0 <17.1.0"
+    },
+    {
+      "angular": "~14.1.0",
+      "nxRecommended": "~17.0.0",
+      "nxRange": ">=14.5.0 <=14.5.10 || >=15.7.0 <17.1.0"
+    },
+    {
+      "angular": "~14.0.0",
+      "nxRecommended": "~17.0.0",
+      "nxRange": ">=14.2.1 <=14.4.3 || >=15.7.0 <17.1.0"
+    },
+    {
+      "angular": "^13.0.0",
+      "nxRecommended": "14.1.9",
+      "nxRange": ">=13.2.0 <=14.1.9"
+    },
+    {
+      "angular": "^12.0.0",
+      "nxRecommended": "13.1.4",
+      "nxRange": ">=12.3.0 <=13.1.4"
+    },
+    {
+      "angular": "^11.0.0",
+      "nxRecommended": "12.2.0",
+      "nxRange": ">=11.0.0 <=12.2.0"
+    },
+    {
+      "angular": "^10.0.0",
+      "nxRecommended": "10.4.15",
+      "nxRange": ">=9.7.0 <=10.4.15"
+    },
+    {
+      "angular": "^9.0.0",
+      "nxRecommended": "9.6.0",
+      "nxRange": ">=8.12.4 <=9.6.0"
+    },
+    {
+      "angular": "^8.0.0",
+      "nxRecommended": "8.12.2",
+      "nxRange": ">=8.7.0 <=8.12.2"
+    }
+  ],
+  "sources": [
+    "https://angular.dev/reference/versions",
+    "https://angular.dev/reference/releases",
+    "https://nx.dev/docs/technologies/angular/guides/angular-nx-version-matrix",
+    "https://raw.githubusercontent.com/angular/angular/main/adev/src/app/features/update/recommendations.ts",
+    "https://api.github.com/repos/angular/angular/commits?path=adev/src/app/features/update/recommendations.ts&per_page=1",
+    "https://registry.npmjs.org/@angular%2Fcore",
+    "https://registry.npmjs.org/@angular%2Fcli",
+    "https://registry.npmjs.org/@angular%2Fcompiler-cli",
+    "https://registry.npmjs.org/@angular%2Fmaterial",
+    "https://registry.npmjs.org/@ngrx%2Fstore",
+    "https://registry.npmjs.org/@schematics%2Fangular",
+    "https://unpkg.com/<package>@<version>/... (migrations.json, migration-collection.json)"
+  ]
+}

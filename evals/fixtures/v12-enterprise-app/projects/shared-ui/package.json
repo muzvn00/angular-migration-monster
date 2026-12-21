@@ -1,0 +1,8 @@
+{
+  "name": "@acme/shared-ui",
+  "version": "3.1.0",
+  "peerDependencies": {
+    "@angular/core": "^12.0.0",
+    "@angular/common": "^12.0.0"
+  }
+}
