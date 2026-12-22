@@ -49,7 +49,7 @@ for (const h of state.hops || []) {
   const s = cl ? summarize(cl) : null;
   const tag = `migration/v${h.to}-green`;
   const hasTag = git(root, ['rev-parse', '-q', '--verify', `refs/tags/${tag}`]).code === 0;
-  L.push(`| ${h.id} | ${h.status} | ${gate ? `${gate.passed ? 'passed' : 'FAILED'} (attempt ${gate.attempt})` : '-'} | ${s ? `${s.coverage}% (${s.done} done, ${s.na} n/a, ${s.open} open)` : '-'} | ${hasTag ? tag : '-'} |`);
+  L.push(`| ${h.id} | ${h.status} | ${gate ? `${gate.passed ? 'passed' : 'FAILED'}${gate.partial ? ', partial' : ''} (attempt ${gate.attempt})` : '-'} | ${s ? `${s.coverage}% (${s.done} done, ${s.na} n/a, ${s.open} open)` : '-'} | ${hasTag ? tag : '-'} |`);
 }
 L.push('');
 L.push('## Commits');

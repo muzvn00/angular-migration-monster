@@ -292,8 +292,9 @@ const scripts = pkg.scripts || {};
 
 // ---------------------------------------------------------------- risk
 
-const startMajor = currentMajor ?? (angularjs.angularPackage ? 1 : null);
-if (startMajor == null) addRisk(5, 'no @angular/core or angular package found');
+const startMajor = currentMajor; // null for AngularJS only: there are no hops to run
+const hasAngularjs = !!(angularjs.angularPackage || angularjs.angularModuleCalls);
+if (startMajor == null) addRisk(...(hasAngularjs ? [60, 'AngularJS only: no Angular side yet'] : [5, 'no @angular/core or angular package found']));
 if (angularjs.angularPackage || angularjs.angularModuleCalls) addRisk(30, `AngularJS code present (${angularjs.angularModuleCalls} angular.module calls)`);
 if (startMajor && startMajor < (versions.latestMajor || 22)) {
   const hops = (versions.latestMajor || 22) - startMajor - (startMajor < 3 ? 1 : 0);
@@ -327,17 +328,18 @@ const playbook = angularjs.angularPackage || angularjs.angularModuleCalls ? 'ang
         : (projects.length > 3 || ecosystem.others.length > 10 || ecosystem.ssr.angularSsr || ecosystem.ssr.universal.length || publishableLibs.length || ecosystem.ngrx.length || metrics.lines > 50000 || ci.length > 0 && projects.length > 1) ? 'enterprise-app'
           : 'small-app';
 
+const declarations = metrics.components + metrics.directives + metrics.pipes;
 const profile = {
   generatedAt: nowIso(),
   root,
   packageName: pkg.name || null,
-  start: { angularMajor: startMajor, angularjs: !!(angularjs.angularPackage || angularjs.angularModuleCalls) },
+  start: { angularMajor: startMajor, angularjs: hasAngularjs },
   angular, angularVersionsMismatch, angularjs, node, tooling,
   packageManager: pm,
   workspace: { type: workspaceType, configFile: angularJsonPath ? rel(root, angularJsonPath) : null, nx: !!nxJson, lerna: lernaJson, pnpmWorkspace, projects, builders, builderFlags, libraries: libraries.map((l) => l.name), publishableLibs },
   ecosystem, findings, metrics,
   ratios: {
-    standalone: metrics.components + metrics.directives + metrics.pipes ? +(metrics.standaloneTrue / (metrics.components + metrics.directives + metrics.pipes)).toFixed(2) : 0,
+    standalone: declarations ? +((currentMajor >= 19 ? declarations - metrics.standaloneFalse : metrics.standaloneTrue) / declarations).toFixed(2) : 0, // default from v19
     controlFlow: metrics.controlFlowBlocks + metrics.structuralDirectives ? +(metrics.controlFlowBlocks / (metrics.controlFlowBlocks + metrics.structuralDirectives)).toFixed(2) : 0,
   },
   repo: { git: git.isRepo, clean: git.clean, dirtyFiles: git.files?.slice(0, 50) || [], branch, ci, registries, patches, overrides, postinstall, scripts },

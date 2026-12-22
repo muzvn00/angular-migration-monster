@@ -32,7 +32,12 @@ export function loadGateConfig(root) {
 function workspaceProjects(root, profile, cfg) {
   let projects = profile.workspace.projects || [];
   if (cfg.projects) projects = projects.filter((p) => cfg.projects.includes(p.name));
-  return projects;
+  // Migrations rename builders and targets, so read them now instead of trusting the profile.
+  return projects.map((p) => {
+    const pc = angularJsonProjectConfig(root, profile, p.name);
+    const live = pc.targets || pc.architect;
+    return live ? { ...p, targets: Object.fromEntries(Object.entries(live).map(([k, v]) => [k, v?.builder || v?.executor || null])) } : p;
+  });
 }
 
 function angularJsonProjectConfig(root, profile, name) {
@@ -88,10 +93,14 @@ export function planChecks(root, profile, cfg) {
     let any = false;
     for (const p of projects) {
       if (custom(`${check}:${p.name}`)) { out.push({ check, project: p.name, cmd: custom(`${check}:${p.name}`) }); any = true; continue; }
-      const tn = targetNames.find((t) => p.targets[t]);
-      if (!tn) continue;
-      any = true;
-      out.push({ check, project: p.name, builder: p.targets[tn], cmd: isNx ? [...cli, 'run', `${p.name}:${tn}`, ...extra(p, tn)] : [...cli, 'run', `${p.name}:${tn}`, ...extra(p, tn)] });
+      for (const tn of targetNames.filter((t) => p.targets[t])) {
+        if (tn === 'server' && !/server$/.test(p.targets[tn])) continue; // not an Angular server bundle
+        any = true;
+        const pc = angularJsonProjectConfig(root, profile, p.name);
+        const production = check === 'build' && (pc.targets || pc.architect)?.[tn]?.configurations?.production;
+        // `ng run` takes the configuration only as project:target:configuration; Nx accepts that form too.
+        out.push({ check, project: tn === check ? p.name : `${p.name}:${tn}`, builder: p.targets[tn], cmd: [...cli, 'run', `${p.name}:${tn}${production ? ':production' : ''}`, ...extra(p, tn)] });
+      }
     }
     if (!any && scripts[check]) out.push({ check, project: '*', cmd: runScriptCommand(pm, check) });
     if (!any && !scripts[check] && profile.workspace.type === 'angular-cli-1.x') {
@@ -100,11 +109,7 @@ export function planChecks(root, profile, cfg) {
     }
   };
 
-  perProject('build', ['build'], (p) => {
-    const pc = angularJsonProjectConfig(root, profile, p.name);
-    const confs = (pc.targets || pc.architect || {}).build?.configurations || {};
-    return confs.production ? (isNx ? ['--configuration=production'] : ['--configuration', 'production']) : [];
-  });
+  perProject('build', ['build', 'server']);
   perProject('test', ['test'], (p, tn) => {
     const b = p.targets[tn] || '';
     if (/karma/.test(b)) return ['--watch=false', '--browsers=ChromeHeadless'];
@@ -120,21 +125,19 @@ export function planChecks(root, profile, cfg) {
 
 export function parseTestCounts(text) {
   const t = String(text);
-  let m;
+  // One command can run several Jest or Vitest projects, each with its own summary line.
+  const fromSummaries = (runner, re) => {
+    const all = [...t.matchAll(re)];
+    if (!all.length) return null;
+    const g = (k) => all.reduce((n, m) => n + +((m[1].match(new RegExp(`(\\d+) ${k}`)) || [0, 0])[1]), 0);
+    return { runner, total: all.reduce((n, m) => n + +m[2], 0), passed: g('passed'), failed: g('failed'), skipped: g('skipped') + g('todo') };
+  };
   // Karma: "Executed 42 of 44 (1 FAILED) (skipped 2) SUCCESS"
   const karma = [...t.matchAll(/Executed (\d+) of (\d+)(?: \((\d+) FAILED\))?(?: \(skipped (\d+)\))?/g)].pop();
   if (karma) return { runner: 'karma', total: +karma[2], executed: +karma[1], failed: +(karma[3] || 0), skipped: +(karma[4] || 0), passed: +karma[1] - +(karma[3] || 0) };
   // Jest: "Tests:       1 failed, 2 skipped, 40 passed, 43 total"
-  if ((m = t.match(/Tests:\s+([^\n]*?)(\d+) total/))) {
-    const g = (k) => +((m[1].match(new RegExp(`(\\d+) ${k}`)) || [0, 0])[1]);
-    return { runner: 'jest', total: +m[2], passed: g('passed'), failed: g('failed'), skipped: g('skipped') + g('todo') };
-  }
   // Vitest: "Tests  2 failed | 40 passed | 1 skipped (43)"
-  if ((m = t.match(/Tests\s+([^\n(]*)\((\d+)\)/))) {
-    const g = (k) => +((m[1].match(new RegExp(`(\\d+) ${k}`)) || [0, 0])[1]);
-    return { runner: 'vitest', total: +m[2], passed: g('passed'), failed: g('failed'), skipped: g('skipped') + g('todo') };
-  }
-  return null;
+  return fromSummaries('jest', /Tests:\s+([^\n]*?)(\d+) total/g) || fromSummaries('vitest', /Tests\s+([^\n(]*)\((\d+)\)/g);
 }
 
 function sumCounts(list) {
@@ -185,17 +188,11 @@ function httpGet(url, host, timeoutMs) {
   });
 }
 
-/** Proves the server really renders: HTTP 200 and server-rendered markup inside the root element. */
+/** Angular stamps ng-version on the root it renders (v4 to v22); a static index.html, even with a loading placeholder, has none. */
 export function analyseSsrHtml(html) {
   const serverContext = /ng-server-context=/.test(html);
-  const rootEl = html.match(/<(app-root|[a-z]+-root)([^>]*)>([\s\S]*?)<\/\1>/i);
-  const inner = rootEl ? rootEl[3].replace(/<!--[\s\S]*?-->/g, '').trim() : '';
   const hydrationMarkers = /ngh=|nghm|<script id="ng-state"/.test(html);
-  return {
-    serverContext, hydrationMarkers,
-    rootFound: !!rootEl, rootHasContent: inner.length > 0,
-    rendered: serverContext || (!!rootEl && inner.length > 0),
-  };
+  return { serverContext, hydrationMarkers, rendered: serverContext || /<[^>]+\sng-version=/.test(html) };
 }
 
 export async function ssrSmoke(root, profile, cfg) {
@@ -226,7 +223,7 @@ export async function ssrSmoke(root, profile, cfg) {
   return {
     status: ok ? 'pass' : 'fail',
     summary: ok ? `HTTP 200 with server-rendered markup${a.serverContext ? ' (ng-server-context)' : ''}`
-      : res.status === 200 ? 'HTTP 200 but the root element is empty: client-side rendering fallback (check allowedHosts / trustProxyHeaders, see references/ecosystem/ssr.md)'
+      : res.status === 200 ? 'HTTP 200 but no Angular-rendered markup: client-side rendering fallback (check allowedHosts / trustProxyHeaders, see references/ecosystem/ssr.md)'
         : res.status === 400 ? 'HTTP 400: host validation rejected the request (configure allowedHosts)'
           : `server did not answer correctly (status ${res.status}${res.error ? `, ${res.error}` : ''})`,
     command: cmd.join(' '), url, host, httpStatus: res.status, analysis: a, logTail: tail(log, 30),
@@ -272,13 +269,14 @@ export async function runChecks(root, profile, cfg, { label, logDir, onlyChecks 
 
 // ---------------------------------------------------------------- diff scan
 
+const CODE = /\.([cm]?[jt]sx?|html)$/;
 const DIFF_PATTERNS = [
-  { id: 'focused-or-skipped-test', re: /\b(xit|xdescribe|fit|fdescribe|xtest)\s*\(|\b(it|describe|test)\.(skip|only|todo)\s*\(/ },
-  { id: 'explicit-any', re: /:\s*any\b|<any>|\bas any\b/ },
-  { id: 'ts-ignore', re: /@ts-ignore|@ts-nocheck|@ts-expect-error/ },
-  { id: 'eslint-disable', re: /eslint-disable/ },
-  { id: 'tslint-disable', re: /tslint:disable/ },
-  { id: 'legacy-peer-deps', re: /legacy-peer-deps|--force\b/ },
+  { id: 'focused-or-skipped-test', files: CODE, re: /(?<![.\w$])(xit|xdescribe|fit|fdescribe|xtest)\s*\(|\b(it|describe|test)\.(skip|only|todo)\s*\(/ },
+  { id: 'explicit-any', files: /(?<!\.(spec|test))\.[cm]?tsx?$/, re: /:\s*any\b|<any>|\bas any\b/ },
+  { id: 'ts-ignore', files: CODE, re: /@ts-ignore|@ts-nocheck|@ts-expect-error/ },
+  { id: 'eslint-disable', files: CODE, re: /eslint-disable/ },
+  { id: 'tslint-disable', files: CODE, re: /tslint:disable/ },
+  { id: 'legacy-peer-deps', files: /(\.npmrc|package\.json|\.ya?ml|Dockerfile|\.sh)$/, re: /legacy-peer-deps|--force\b/ },
 ];
 
 /** Scans added lines between `base` and the working tree for shortcut patterns. */
@@ -292,9 +290,7 @@ export function scanDiff(root, base, allowed = []) {
     if (!line.startsWith('+') || line.startsWith('+++')) continue;
     const text = line.slice(1);
     for (const p of DIFF_PATTERNS) {
-      if (!p.re.test(text)) continue;
-      if (p.id === 'explicit-any' && /\.(spec|test)\.ts$/.test(file || '')) continue;
-      if (p.id === 'legacy-peer-deps' && !/(\.npmrc|package\.json|\.ya?ml|Dockerfile|\.sh)$/.test(file || '')) continue;
+      if (!p.files.test(file || '') || !p.re.test(text)) continue;
       const ok = allowed.find((a) => a.kind === p.id && (!a.file || a.file === file) && (!a.pattern || text.includes(a.pattern)));
       findings.push({ pattern: p.id, file, line: text.trim().slice(0, 200), approved: !!ok, approval: ok || undefined });
     }
