@@ -156,7 +156,8 @@ if (depsCheck) {
   const blockers = depsCheck.packages.filter((p) => p.blockedAt);
   md.push(`From deps-check.json (${depsCheck.generatedAt}): ${depsCheck.packages.length} packages checked, ${blockers.length} with no compatible version for some hop.`);
   for (const b of blockers) md.push(`- **${b.name}**: no published version supports Angular ${b.blockedAt} → stop and ask at that hop (replace, fork, or wait).`);
-} else md.push(`Not checked yet. Run \`node <skill>/scripts/deps-check.mjs --to ${to}\`, then plan.mjs again.`);
+} else if (!hops.length) md.push('No hops, so nothing to check.');
+else md.push(`Not checked yet. Run \`node <skill>/scripts/deps-check.mjs --to ${to}\`, then plan.mjs again.`);
 md.push('');
 md.push('## Not in this plan');
 md.push('');

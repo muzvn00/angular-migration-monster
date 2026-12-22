@@ -59,6 +59,10 @@ export function projectItems(hop, profile) {
 export function buildChecklist(hop, profile, guide, previous = null) {
   const opts = projectOptions(profile);
   const byKey = Object.fromEntries((previous?.items || []).map((i) => [i.key, i]));
+  const progress = (key, naReason = null) => {
+    const p = byKey[key];
+    return p ? { status: p.status, reason: p.reason, note: p.note, updatedAt: p.updatedAt } : { status: naReason ? 'na' : 'open', reason: naReason };
+  };
   const stepIndex = {};
   for (const s of guide.steps) {
     const key = guide.steps.filter((x) => x.id === s.id).length > 1 ? `${s.id}@${s.possibleIn}` : s.id;
@@ -71,31 +75,24 @@ export function buildChecklist(hop, profile, guide, previous = null) {
       if (!s) continue;
       const cond = conditionResult(s, opts);
       const key = `guide:${id}`;
-      const prev = byKey[key];
       items.push({
         key, source: 'update-guide', phase, level: s.level, text: s.action.replace(/\s*\n\s*/g, ' ').trim(),
-        status: prev?.status || (cond ? 'na' : 'open'),
-        reason: prev?.reason || (cond ? `auto: ${cond}` : null),
+        ...progress(key, cond && `auto: ${cond}`),
       });
     }
   }
   for (const [pkg, list] of Object.entries(hop.generated.automaticMigrations)) {
     for (const m of list) {
       const key = `migration:${pkg.split(' ')[0]}:${m.name}`;
-      const prev = byKey[key];
       const relevant = pkg.startsWith('@angular/material') ? opts.material : pkg.startsWith('@ngrx') ? !!(profile?.ecosystem?.ngrx || []).length : true;
       items.push({
         key, source: 'migration', phase: 'during',
         text: `${m.optional ? 'Optional migration — decide and log: ' : 'Confirm the automatic migration ran and review its diff: '}${pkg.split(' ')[0]} \`${m.name}\` — ${m.description}`,
-        status: prev?.status || (relevant ? 'open' : 'na'),
-        reason: prev?.reason || (relevant ? null : 'auto: package not used'),
+        ...progress(key, relevant ? null : 'auto: package not used'),
       });
     }
   }
-  for (const it of projectItems(hop, profile)) {
-    const prev = byKey[it.key];
-    items.push({ ...it, status: prev?.status || 'open', reason: prev?.reason || null });
-  }
+  for (const it of projectItems(hop, profile)) items.push({ ...it, ...progress(it.key) });
   return { hop: `v${hop.from}-to-v${hop.to}`, from: hop.from, to: hop.to, options: opts, items };
 }
 

@@ -4,7 +4,7 @@
 
 import path from 'node:path';
 import {
-  parseArgs, printHelpAndExit, fail, readJson, writeJson, exists, findProjectRoot, git, gitStatus,
+  parseArgs, printHelpAndExit, fail, readJson, writeJson, exists, findProjectRoot, git, gitStatus, projectChanges,
   saveState, appendLog, nowIso, migrationDir,
 } from './lib/common.mjs';
 import { loadGateConfig, runChecks } from './lib/gates.mjs';
@@ -28,7 +28,7 @@ if (!profile) fail('No .migration/profile.json. Run detect.mjs first.');
 const file = path.join(migrationDir(root), 'baseline.json');
 if (exists(file) && !args.force) fail('A baseline already exists. Use --force only if the user asked to re-record it.');
 const st = gitStatus(root);
-const dirty = st.isRepo ? st.files.filter((l) => !/\s\.migration\//.test(l) && !/^\?\? \.migration\/?$/.test(l)) : [];
+const dirty = projectChanges(st);
 if (st.isRepo && dirty.length) fail(`Working tree is dirty (${dirty.length} files). Commit or stash first.`);
 
 const cfg = loadGateConfig(root);

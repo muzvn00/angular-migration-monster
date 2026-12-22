@@ -52,7 +52,7 @@ For every SSR project, from the first of those versions on:
 
 ## Gate
 
-The SSR smoke check (see `verification-gates.md`) fails when the root element is empty even with HTTP 200, so the silent fallback is caught. Also ask the user to check one page with "view source" in a deployed environment before merging.
+The SSR smoke check (see `verification-gates.md`) fails when the page has no Angular-rendered markup even with HTTP 200, so the silent fallback is caught. Also ask the user to check one page with "view source" in a deployed environment before merging.
 
 ## Sources
 

@@ -27,6 +27,7 @@ const profile = readJson(path.join(root, '.migration', 'profile.json'), null);
 const versions = loadData('versions.json');
 const to = Number(args.to || versions.latestMajor);
 const from = Number(args.from || profile?.start?.angularMajor || 0);
+if (!from && profile?.start?.angularjs) printHelpAndExit('AngularJS only: there are no hops yet, so nothing to check.');
 if (!from) fail('Unknown start major. Run detect.mjs first or pass --from.');
 
 const SKIP = /^(@angular\/(?!fire|flex-layout|material-moment-adapter|google-maps|youtube-player)|@angular-devkit\/|@schematics\/angular$|typescript$|zone\.js$|rxjs$|tslib$|@types\/)/;
@@ -54,8 +55,8 @@ let i = 0;
 for (const name of names) {
   i++;
   process.stderr.write(`[${i}/${names.length}] ${name}\n`);
-  // `npm view name@*` resolves to the latest dist-tag only, so list every version first and then
-  // query a sample: the newest stable and newest prerelease of each major, plus the declared version.
+  // A range query returns stable versions only (and `name@*` just the latest), so list all versions
+  // first and add the newest prerelease of each major, plus a declared or installed prerelease.
   const vr = run('npm', ['view', name, 'versions', '--json'], { cwd: root, timeoutMs: 120000 });
   if (vr.code !== 0) { results.push({ name, error: (vr.stderr || vr.stdout).split('\n').find(Boolean) || `exit ${vr.code}` }); continue; }
   let all;
@@ -70,17 +71,12 @@ for (const name of names) {
   }
   const declaredExact = (String(deps[name] || '').match(/\d+\.\d+\.\d+(?:-[\w.]+)?/) || [])[0];
   const declaredMin = declaredExact && all.includes(declaredExact) ? declaredExact : minVersionOf(deps[name]);
-  const sample = new Set([...byMajor.values()].flatMap((e) => [e.stable, e.pre && (!e.stable || compareVersions(e.pre, e.stable) > 0) ? e.pre : null]).filter(Boolean));
-  for (const v of [installedVersion(name), declaredMin]) if (v && all.includes(v)) sample.add(v);
-  let list = [];
-  const chunks = []; const arr = [...sample]; for (let k = 0; k < arr.length; k += 40) chunks.push(arr.slice(k, k + 40));
-  let failed = null;
-  for (const c of chunks) {
-    const r = run('npm', ['view', `${name}@${c.join(' || ')}`, 'version', 'peerDependencies', 'deprecated', '--json'], { cwd: root, timeoutMs: 120000 });
-    if (r.code !== 0) { failed = (r.stderr || r.stdout).split('\n').find(Boolean) || `exit ${r.code}`; break; }
-    try { const j = JSON.parse(r.stdout || '[]'); list.push(...(Array.isArray(j) ? j : [j])); } catch { failed = 'unparseable npm view output'; break; }
-  }
-  if (failed) { results.push({ name, error: failed }); continue; }
+  const pres = [...byMajor.values()].filter((e) => e.pre && (!e.stable || compareVersions(e.pre, e.stable) > 0)).map((e) => e.pre);
+  for (const v of [installedVersion(name), declaredMin]) if (parseVersion(v)?.pre && all.includes(v)) pres.push(v);
+  const r = run('npm', ['view', `${name}@${['>=0.0.0', ...pres].join(' || ')}`, 'version', 'peerDependencies', 'deprecated', '--json'], { cwd: root, timeoutMs: 120000 });
+  if (r.code !== 0) { results.push({ name, error: (r.stderr || r.stdout).split('\n').find(Boolean) || `exit ${r.code}` }); continue; }
+  let list;
+  try { list = [].concat(JSON.parse(r.stdout || '[]')); } catch { results.push({ name, error: 'unparseable npm view output' }); continue; }
   list = list.filter((x) => x && x.version).sort((a, b) => compareVersions(a.version, b.version));
   const withPeer = list.filter((x) => angularPeer(x.peerDependencies));
   if (!withPeer.length) continue; // not Angular-coupled

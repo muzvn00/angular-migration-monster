@@ -330,6 +330,9 @@ export function gitStatus(root) {
   return { isRepo: true, clean: files.length === 0, files };
 }
 
+/** Status lines outside .migration/, whose files change on every script run. */
+export function projectChanges(status) { return status.files.filter((l) => !/[\s"/]\.migration(\/|"?$)/.test(l)); }
+
 // ---------------------------------------------------------------- .migration state
 
 export function migrationDir(root) {

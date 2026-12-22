@@ -24,7 +24,8 @@ node <skill>/scripts/verify.mjs --hop <N> [--base <git-ref>] [--only build,test]
 
 - `baseline.mjs` runs once, on the untouched project, with a clean tree. It writes `.migration/baseline.json` (commit, results, test counts, bundle sizes, pre-existing failures). It refuses to overwrite a baseline without `--force`. Use `--force` only when the user asks (for example after they fixed a pre-existing failure on purpose).
 - `verify.mjs` runs the same checks after a hop. It writes `.migration/gates/hop-N.json` and exits 0 (passed) or 1 (failed). Attempts are counted in `state.json`. After the third failed attempt it tells you to stop and ask.
-- `--only` limits the checks while you fix a failure. The final gate of a hop runs without `--only`.
+- `--only` limits the checks while you fix a failure. A partial run never makes a hop green: the final gate of a hop runs without `--only`.
+- `coverage.mjs` accepts a gate only while the tracked files are still what the gate tested. Any later change needs a new full gate.
 - Logs of every command are in `.migration/logs/`.
 
 ## Checks
@@ -33,7 +34,7 @@ node <skill>/scripts/verify.mjs --hop <N> [--base <git-ref>] [--only build,test]
 |---|---|
 | `install` | Frozen install: `npm ci`, `pnpm install --frozen-lockfile`, `yarn install --frozen-lockfile` (or `--immutable` on Yarn 2+), `bun install --frozen-lockfile` |
 | `typecheck` | `tsc --noEmit -p <tsconfig>` for every tsconfig used by build and test targets |
-| `build` | `ng run <project>:build:production` (or `nx run ...`) for each project with a build target; falls back to `package.json` scripts and to CLI 1.x commands |
+| `build` | `ng run <project>:build:production` (or `nx run ...`) for each project with a build target, plus its `server` target when it has one (Universal, webpack SSR); falls back to `package.json` scripts and to CLI 1.x commands |
 | `test` | `ng run <project>:test` with `--watch=false` (Karma also `--browsers=ChromeHeadless`); Jest and Vitest builders run as configured |
 | `lint` | `ng run <project>:lint` where a lint target exists |
 | `e2e` | `ng run <project>:e2e` where an e2e target exists |
@@ -46,12 +47,14 @@ A check with no command for the project is not run and is not counted as a failu
 The gate fails when any of these is true:
 
 1. A check that passed in the baseline fails now. A check that already failed in the baseline is reported as pre-existing and does not block.
-2. A check that passed in the baseline did not run now, unless `skip` lists it with a reason the user approved.
+2. A check that passed in the baseline did not run now (including SSR with no server bundle found), unless `skip` lists it with a reason the user approved.
 3. Fewer tests pass than in the baseline, fewer tests exist, or more are skipped.
 4. Total JS+CSS in `dist/` grew more than `bundleGrowthFailPercent` (default 20%).
 5. The SSR check got anything other than server-rendered HTML.
 6. The diff since the previous green tag (or the baseline commit) adds an unapproved shortcut (below).
 7. A fleet repository (micro-frontends) has a different `@angular/core` version than this one.
+8. The installed `@angular/core` or `@angular/cli` is not on the hop's major.
+9. There are uncommitted changes outside `.migration/` (a note only with `--only`). Commit first, so the tag points at what was tested.
 
 ## Diff scan
 
@@ -60,7 +63,7 @@ The gate fails when any of these is true:
 | Kind | Finds |
 |---|---|
 | `focused-or-skipped-test` | `xit`, `xdescribe`, `fit`, `fdescribe`, `xtest`, `.skip(`, `.only(`, `.todo(` |
-| `explicit-any` | `: any`, `<any>`, `as any` (spec files excluded) |
+| `explicit-any` | `: any`, `<any>`, `as any` (TypeScript files, specs excluded) |
 | `ts-ignore` | `@ts-ignore`, `@ts-nocheck`, `@ts-expect-error` |
 | `eslint-disable` / `tslint-disable` | disable comments |
 | `legacy-peer-deps` | `legacy-peer-deps` or `--force` in config files and scripts |
@@ -72,11 +75,11 @@ Migration commits by `ng update` are scanned too. If an official migration adds 
 
 When the project has SSR, the gate starts the built server (`dist/**/server/server.mjs` or `main.js`, or `ssr.start` from the config) on a free port, sends `GET /` with the configured `Host` header, and reads the HTML:
 
-The check passes only on HTTP 200 with server-rendered markup (`ng-server-context` or a non-empty root element). The failure summary tells the cases apart:
+The check passes only on HTTP 200 with server-rendered markup (`ng-server-context`, or the `ng-version` attribute Angular puts on the root it renders; a loading placeholder in `index.html` has neither). The failure summary tells the cases apart:
 
 | Summary | Meaning |
 |---|---|
-| HTTP 200 but the root element is empty | The server fell back to client rendering. From 19.2.21 / 20.3.17 / 21.1.5 this is what a host that fails validation looks like. Check `allowedHosts`. |
+| HTTP 200 but no Angular-rendered markup | The server fell back to client rendering. From 19.2.21 / 20.3.17 / 21.1.5 this is what a host that fails validation looks like. Check `allowedHosts`. |
 | HTTP 400 | From v22, host validation rejects the host. Configure `allowedHosts` (and `trustProxyHeaders` behind a proxy). |
 | Server did not answer | The server did not start or did not answer in time. Read `logTail` in the gate file. |
 

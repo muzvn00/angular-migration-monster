@@ -27,7 +27,7 @@ Run it from the project root, or pass `--root`. It works without `node_modules`;
 
 | Field | Meaning | Action |
 |---|---|---|
-| `angular.core/cli/compilerCli/buildAngular/build` | `{ declared, installed, major }` per package | `start.angularMajor` is the major of `@angular/core` |
+| `angular.core/cli/compilerCli/buildAngular/build` | `{ declared, installed, major }` per package | `start.angularMajor` is the major of `@angular/core`, null for AngularJS only |
 | `angularVersionsMismatch` | `@angular/*` packages on different majors | Align them on the current major **before** hop 1 (the plan adds this rule) |
 | `angularjs` | `angular` package, `@angular/upgrade`, `bower.json`, number of `angular.module(` calls | Any hit → AngularJS playbook and `references/legacy/angularjs-hybrid.md` |
 | `tooling.typescript/rxjs/zonejs/tslib` | Declared and installed versions | Compared with each hop's ranges in the plan |
@@ -64,6 +64,7 @@ Points are added for each reason (listed in `risk.reasons`):
 | Reason | Points |
 |---|---|
 | AngularJS present | 30 |
+| AngularJS only, no Angular side yet | 60 more |
 | Each major hop to latest | 3 (max 45) |
 | Start at v8 or older (View Engine) | 15 |
 | Not a git repository | 20 |

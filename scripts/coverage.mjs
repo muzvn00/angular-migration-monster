@@ -5,7 +5,7 @@
 
 import path from 'node:path';
 import {
-  parseArgs, printHelpAndExit, fail, readJson, writeJson, findProjectRoot, loadData, saveState, appendLog, loadState, nowIso,
+  parseArgs, printHelpAndExit, fail, readJson, writeJson, findProjectRoot, loadData, saveState, appendLog, loadState, nowIso, git, gitStatus,
 } from './lib/common.mjs';
 import { buildChecklist, summarize } from './lib/checklist.mjs';
 
@@ -71,13 +71,19 @@ if (args.list) {
 console.log(`Coverage ${id}: ${sum.done} done, ${sum.na} n/a, ${sum.open} open of ${sum.total} (${sum.coverage}%)`);
 if (!sum.open) {
   const gate = readJson(path.join(root, '.migration', 'gates', `hop-${to}.json`), null);
-  if (gate?.passed) {
+  // Tracked files must still be what the gate tested.
+  const stale = gate && gitStatus(root).isRepo && (!gate.commit || git(root, ['diff', '--quiet', gate.commit, '--', '.', ':(exclude).migration']).code !== 0);
+  if (hopMeta?.status === 'green') console.log(`Hop ${id} is already green.`);
+  else if (gate?.passed && !gate.partial && !stale) {
     const hops = (loadState(root)?.hops || []).map((h) => (h.to === to ? { ...h, status: 'green', greenAt: nowIso() } : h));
     const next = hops.find((h) => h.status !== 'green');
     saveState(root, { hops, currentHop: next?.id || null, phase: next ? 'executing' : 'target-reached' });
     appendLog(root, `hop ${id} green (gate passed, checklist complete)`);
     console.log(`Hop ${id} is green. Commit .migration/, then: git tag migration/v${to}-green`);
-  } else console.log(`Checklist complete, but the last gate for hop ${to} did not pass (or was not run). Run verify.mjs --hop ${to}.`);
+  } else {
+    const why = !gate ? 'was not run' : !gate.passed ? 'did not pass' : gate.partial ? 'was a partial run (--only)' : 'is out of date: files changed after it ran';
+    console.log(`Checklist complete, but the gate for hop ${to} ${why}. Run verify.mjs --hop ${to}.`);
+  }
 }
 if (sum.open) console.log(`Not complete. List open items: node <skill>/scripts/coverage.mjs --hop ${to} --list open`);
 process.exit(sum.open ? 1 : 0);

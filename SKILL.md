@@ -69,7 +69,7 @@ For each hop, read `<skill>/references/hops/v<N>-to-v<N+1>.md` and follow `<skil
 3. Run the hop's update commands from the hop file, through the project's package manager. Typical form from v9 on: `npx ng update @angular/core@<N> @angular/cli@<N> --create-commits`. In Nx: `npx nx migrate <version>`, review `package.json` and `migrations.json`, install, then `npx nx migrate --run-migrations --create-commits`. Optional migrations run only with approval, one per step.
 4. Update ecosystem packages in the planned order (Material/CDK right after core, then NgRx, angular-eslint, the rest). Use each package's own `ng update` where it exists.
 5. Apply the hop's manual items. Each item in the hop file has a search hint; use it to find affected code.
-6. Run the gate: `node <skill>/scripts/verify.mjs --hop <N>`. See `<skill>/references/verification-gates.md`.
+6. Commit, then run the gate: `node <skill>/scripts/verify.mjs --hop <N>`. It fails on uncommitted changes; `--only` is for fixing and never makes a hop green. See `<skill>/references/verification-gates.md`.
 7. On failure, fix and re-run, at most 3 attempts per distinct failure. Log every attempt and decision. Then stop and ask. `<skill>/references/troubleshooting.md` covers peer dependency conflicts, builder errors, TypeScript errors and fix loops.
 8. Run `node <skill>/scripts/coverage.mjs --hop <N>` and resolve every open item (done with a note, or n/a with a checkable reason).
 9. Commit, tag `migration/v<N>-green`, set the hop's status to `green` in `state.json`, tell the user the hop is green, and continue to the next hop. Rollback steps are in `<skill>/references/git-and-rollback.md`.
