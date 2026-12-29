@@ -36,6 +36,8 @@ Material/CDK, NgRx, SSR, builders, testing, lint, Nx, federation notes specific 
 
 ## Common failures and fixes
 
+Failures reported by other projects, checked against this one: `node <skill>/scripts/diagnose.mjs --scan --hop <N>`.
+
 | Symptom | Cause | Fix |
 |---|---|---|
 

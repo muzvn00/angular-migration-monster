@@ -3,7 +3,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 export const SKILL_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -230,6 +230,76 @@ export function maxSatisfying(versions, range) {
 
 // ---------------------------------------------------------------- project
 
+/** Reads `catalog:` and `catalogs:` from pnpm-workspace.yaml or .yarnrc.yml: { default: {pkg: range}, name: {...} }. */
+export function readCatalogs(root) {
+  const out = {};
+  for (let d = path.resolve(root); ; d = path.dirname(d)) {
+    for (const f of ['pnpm-workspace.yaml', '.yarnrc.yml']) {
+      let section = null, name = null;
+      for (const raw of readText(path.join(d, f)).split(/\r?\n/)) {
+        const line = raw.replace(/\s+#.*$/, '');
+        const m = line.match(/^(\s*)(?:"([^"]+)"|'([^']+)'|([^\s:'"#][^:]*)):\s*(.*)$/);
+        if (!m) continue;
+        const key = m[2] || m[3] || m[4].trim(), value = m[5].trim().replace(/^(["'])(.*)\1$/, '$2');
+        if (!m[1]) { section = key; name = null; continue; }
+        if (section === 'catalog' && value) (out.default ||= {})[key] ||= value;
+        if (section === 'catalogs') { if (value) { if (name) (out[name] ||= {})[key] ||= value; } else name = key; }
+      }
+    }
+    if (exists(path.join(d, 'pnpm-workspace.yaml')) || exists(path.join(d, '.git')) || path.dirname(d) === d) return out;
+  }
+}
+
+/** Dependencies of the project's package.json, with `catalog:` entries replaced by their range. */
+export function declaredDeps(root, fields = ['dependencies', 'devDependencies']) {
+  const pkg = readJson(path.join(root, 'package.json'), {});
+  const deps = Object.assign({}, ...fields.map((f) => pkg[f] || {}));
+  if (!Object.values(deps).some((r) => String(r).startsWith('catalog:'))) return deps;
+  const catalogs = readCatalogs(root);
+  for (const [n, r] of Object.entries(deps)) if (String(r).startsWith('catalog:')) deps[n] = catalogs[r.slice(8).trim() || 'default']?.[n] || r;
+  return deps;
+}
+
+/** False for git, URL, file and workspace dependencies: the npm registry says nothing about them. */
+export const fromRegistry = (spec) => !/^(git[+:@]|github:|gitlab:|bitbucket:|https?:|file:|link:|portal:|patch:|workspace:|\.{0,2}\/|[\w.-]+\/[\w.-]+(#|$))/.test(String(spec || ''));
+
+/**
+ * True when `ng update` of this CLI downloads the CLI of the target major. Older ones download the newest
+ * CLI there is, which refuses the Node.js version of the hop. Checked in the source of every release.
+ */
+export function cliFindsRunner(version) {
+  const v = parseVersion(version); if (!v) return false;
+  const first = { 10: '10.2.4', 11: '11.2.16', 12: '12.2.14', 13: '13.0.4' }[v.major];
+  return v.major > 13 || (!!first && compareVersions(version, first) >= 0);
+}
+
+/**
+ * True when the installed package has Angular classes compiled for View Engine only. Such packages carry
+ * *.metadata.json files, which Ivy builds do not write. ngcc converts them on Angular 9 to 15; from 16 on nothing
+ * does. Old packages with plain functions or classes only (no decorator in the metadata) keep working.
+ */
+export function isViewEngineOnly(root, name) {
+  const dir = path.join(root, 'node_modules', ...name.split('/'));
+  let files = [];
+  try { files = fs.readdirSync(dir); } catch { return false; }
+  return files.some((f) => f.endsWith('.metadata.json') && /"module":"@angular\/core","name":"(NgModule|Component|Directive|Pipe|Injectable)"/.test(readText(path.join(dir, f), '')));
+}
+
+/** Packages changed by patch-package, pnpm or Yarn patches: [{ name, version, file }]. A patch fits one version. */
+export function patchedPackages(root) {
+  const out = [];
+  const dir = path.join(root, 'patches');
+  for (const f of exists(dir) ? fs.readdirSync(dir) : []) {
+    // "@angular+core+15.2.10.patch", nested "a++b+1.0.0.patch", sequenced "a+1.0.0+001+text.patch"
+    const m = f.replace(/\.dev\.patch$|\.patch$/, '').split('++').pop().match(/^(@[^+]+\+[^+]+|[^@+][^+]*)\+(\d[^+]*)/);
+    if (/\.patch$/.test(f) && m) out.push({ name: m[1].replace('+', '/'), version: m[2], file: `patches/${f}` });
+  }
+  const pkg = readText(path.join(root, 'package.json')) + readText(path.join(root, 'pnpm-workspace.yaml'));
+  for (const m of pkg.matchAll(/["']?((?:@[\w.-]+\/)?[\w.-]+)@(\d[\w.-]*)["']?:\s*["']?([^"'\s,]+\.patch)/g)) out.push({ name: m[1], version: m[2], file: m[3] });
+  for (const m of pkg.matchAll(/patch:((?:@[\w.-]+\/)?[\w.-]+)@npm(?:%3A|:)([^#"]+)#([^"]+?\.patch)/g)) out.push({ name: m[1], version: decodeURIComponent(m[2]), file: m[3] });
+  return out.filter((p, i) => out.findIndex((x) => x.name === p.name && x.version === p.version) === i);
+}
+
 export function findProjectRoot(start = process.cwd()) {
   let d = path.resolve(start);
   for (;;) {
@@ -293,14 +363,19 @@ function quoteWin(a) {
  * `projectNode` (a folder or a node binary) is put first on PATH for the child,
  * so a project that needs an older Node can be built while these scripts run on a newer one.
  */
-export function run(cmd, args = [], { cwd = process.cwd(), timeoutMs = 30 * 60 * 1000, env = {}, projectNode = process.env.AMM_PROJECT_NODE } = {}) {
-  const started = Date.now();
+function childEnvironment(env, projectNode) {
   const childEnv = { ...process.env, ...env, CI: process.env.CI ?? 'true', NG_CLI_ANALYTICS: 'false', FORCE_COLOR: '0' };
   if (projectNode) {
     const dir = fs.existsSync(projectNode) && fs.statSync(projectNode).isFile() ? path.dirname(projectNode) : projectNode;
     const key = Object.keys(childEnv).find((k) => k.toUpperCase() === 'PATH') || 'PATH';
     childEnv[key] = dir + path.delimiter + (childEnv[key] || '');
   }
+  return childEnv;
+}
+
+export function run(cmd, args = [], { cwd = process.cwd(), timeoutMs = 30 * 60 * 1000, env = {}, projectNode = process.env.AMM_PROJECT_NODE } = {}) {
+  const started = Date.now();
+  const childEnv = childEnvironment(env, projectNode);
   const isWin = process.platform === 'win32';
   const res = isWin
     ? spawnSync([cmd, ...args].map(quoteWin).join(' '), { cwd, env: childEnv, shell: true, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 256 * 1024 * 1024, windowsHide: true })
@@ -314,6 +389,19 @@ export function run(cmd, args = [], { cwd = process.cwd(), timeoutMs = 30 * 60 *
     stderr: res.stderr || '',
     durationMs: Date.now() - started,
   };
+}
+
+/** Like run(), without blocking, for several short lookups at a time. Resolves to { code, stdout, stderr }. */
+export function runAsync(cmd, args = [], { cwd = process.cwd(), timeoutMs = 120000, env = {}, projectNode = process.env.AMM_PROJECT_NODE } = {}) {
+  return new Promise((resolve) => {
+    const options = { cwd, env: childEnvironment(env, projectNode), timeout: timeoutMs, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] };
+    const child = process.platform === 'win32' ? spawn([cmd, ...args].map(quoteWin).join(' '), { ...options, shell: true }) : spawn(cmd, args, options);
+    const out = [], err = [];
+    child.stdout.on('data', (d) => out.push(d));
+    child.stderr.on('data', (d) => err.push(d));
+    child.on('error', (e) => resolve({ code: 127, stdout: '', stderr: e.message }));
+    child.on('close', (code) => resolve({ code: code ?? 124, stdout: Buffer.concat(out).toString('utf8'), stderr: Buffer.concat(err).toString('utf8') }));
+  });
 }
 
 export function tail(text, lines = 40) {

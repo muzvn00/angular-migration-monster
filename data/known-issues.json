@@ -1,0 +1,2524 @@
+{
+  "about": "Real failures reported during Angular upgrades. Hand-written: refresh-data.mjs does not touch this file. from/to are the target majors of the hops where the failure is seen (to null = still possible). match: regular expressions for command output. scan: conditions in the project that make the failure likely. ask: the fix needs the user's approval. evidence: maintainer (explained or fixed by the maintainers), docs (official documentation), reproduced (no issue found; seen in a test run of this skill and explained by the package source), reported (users only, cause not confirmed). See CONTRIBUTING.md.",
+  "checkedAt": "2026-12-28",
+  "issues": [
+    {
+      "id": "peer-conflict",
+      "from": 6,
+      "to": null,
+      "stage": "update",
+      "title": "ng update stops on incompatible peer dependencies",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "Incompatible peer dependencies found",
+        "Package \"[^\"]+\" has an incompatible peer dependency to"
+      ],
+      "cause": "ng update checks the peer range of every installed package against the new versions. It lets ranges on the @angular/core group pass for one more major (from CLI 22.1 on only ranges on @angular/core itself, so @ngrx/router-store stops the v22 update), but not ranges on @angular/cli, @angular-devkit/build-angular, Material or the CDK. angular-eslint, ngx-build-plus and UI kits built on the CDK stop it.",
+      "fix": "Read the package name in the message and put its matching version in the same command, for example `ng update @angular/core@N @angular/cli@N @angular-eslint/schematics@N`. plan.mjs builds this command from deps-check.json. If no version fits, stop and ask; `--force` is an exception.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/14561",
+        "https://github.com/angular-eslint/angular-eslint/issues/787",
+        "https://github.com/angular-eslint/angular-eslint/issues/2807",
+        "https://github.com/angular/angular-cli/blob/main/packages/angular/cli/src/commands/update/update-resolver.ts"
+      ],
+      "sample": "Package \"@angular-eslint/schematics\" has an incompatible peer dependency to \"@angular/cli\" (requires \">= 12.0.0 < 13.0.0\", would install \"13.0.1\")."
+    },
+    {
+      "id": "patch-package-fails",
+      "from": 4,
+      "to": null,
+      "stage": "install",
+      "title": "A patch for the old version stops the install",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "Failed to apply patch for package",
+        "ERR_PNPM_PATCH_FAILED",
+        "ERR_PNPM_UNUSED_PATCH"
+      ],
+      "cause": "patch-package, pnpm or Yarn applies a patch that was written for one version of a package, and the upgrade moved that package. ng update then ends with \"Packages installation failed\" and leaves package.json changed.",
+      "fix": "Restore package.json and the lockfile. Read the patch and tell the user what it changes. Move it out of the patches folder in its own commit, run the update again, then check whether the new version still needs the change and write the patch again for it (`npx patch-package <package>`).",
+      "source": [
+        "https://github.com/ds300/patch-package#updating-patches",
+        "https://pnpm.io/cli/patch"
+      ],
+      "sample": "**ERROR** Failed to apply patch for package @angular/core at path"
+    },
+    {
+      "id": "network-error",
+      "from": 4,
+      "to": null,
+      "stage": "install",
+      "title": "The registry could not be reached",
+      "evidence": "docs",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "\\b(EAI_AGAIN|ENOTFOUND|ESOCKETTIMEDOUT|ECONNRESET)\\b"
+      ],
+      "cause": "A DNS or connection error between this machine and the package registry. It has nothing to do with the upgrade.",
+      "fix": "Run the same command again. If it repeats, check the registry address in .npmrc or .yarnrc, the proxy and the VPN. Make sure the working tree has no half-finished install first.",
+      "source": [
+        "https://nodejs.org/api/errors.html"
+      ],
+      "sample": "error Error: getaddrinfo EAI_AGAIN registry.yarnpkg.com"
+    },
+    {
+      "id": "npm6-root-scripts",
+      "from": 6,
+      "to": 15,
+      "stage": "install",
+      "title": "npm 6 cannot run install scripts as root",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "Cannot find module '/root/\\.npm/_npx/",
+        "cannot run in wd"
+      ],
+      "cause": "npm 6 (Node.js 14 and older) run as root, as in most Docker containers, starts install scripts as another user, who cannot read the files under /root.",
+      "fix": "Set the environment variable npm_config_unsafe_perm=true for the commands in the container, or run the container as a normal user.",
+      "source": [
+        "https://docs.npmjs.com/cli/v6/using-npm/scripts",
+        "https://docs.npmjs.com/cli/v6/using-npm/config"
+      ],
+      "sample": "Error: Cannot find module '/root/.npm/_npx/3345/lib/node_modules/@angular/cli/bin/postinstall/script.js'"
+    },
+    {
+      "id": "eresolve",
+      "from": 6,
+      "to": null,
+      "stage": "install",
+      "title": "npm cannot resolve the dependency tree",
+      "evidence": "maintainer",
+      "ask": true,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "ERESOLVE",
+        "unable to resolve dependency tree"
+      ],
+      "cause": "npm 7+ enforces peer ranges, so one package that does not allow the new Angular stops the install. After nx migrate, a lockfile that still pins the old versions gives the same error.",
+      "fix": "Find the package after \"Found:\" / \"Could not resolve\", move it to the version deps-check.json lists for this hop. Do not use --legacy-peer-deps. If the conflict has nothing to do with Angular, the project comes from npm 6, which never checked: update one of the two packages in its own commit. If the user keeps a package without a fitting version, add an `overrides` entry for that package only (the plan writes it). If only stale lockfile entries remain, ask before regenerating the lockfile.",
+      "source": [
+        "https://github.com/nrwl/nx/issues/29290",
+        "https://docs.npmjs.com/cli/commands/npm-install"
+      ],
+      "sample": "npm error code ERESOLVE\nnpm error ERESOLVE unable to resolve dependency tree"
+    },
+    {
+      "id": "release-age",
+      "from": 21,
+      "to": null,
+      "stage": "update",
+      "title": "The package manager hides versions that are too new",
+      "evidence": "maintainer",
+      "ask": true,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "(^|/)(\\.npmrc|pnpm-workspace\\.yaml|\\.yarnrc\\.yml)$",
+          "content": "(min-release-age|minimumReleaseAge|npmMinimalAgeGate)"
+        }
+      ],
+      "match": [
+        "minimum-?release-?age",
+        "min-release-age",
+        "\\bETARGET\\b",
+        "No matching version found for @(angular|angular-devkit|schematics|ngtools)/"
+      ],
+      "cause": "A minimum release age (npm `min-release-age`, pnpm `minimumReleaseAge`, which pnpm 11 sets to 1440 minutes by default) rejects versions younger than the limit. The CLI may then print only \"Process exited with code 1\". pnpm `minimumReleaseAgeExclude` is respected by ng update from CLI 22.3.1.",
+      "fix": "It is a supply-chain protection, so keep it. Target the newest patch that is old enough, or wait. Excluding `@angular/*`, `@angular-devkit/*`, `@schematics/*`, `@ngtools/webpack`, `ng-packagr`, `zone.js` from the limit needs the user's approval.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/33301",
+        "https://github.com/angular/angular-cli/issues/33119",
+        "https://github.com/angular/angular-cli/issues/33460",
+        "https://github.com/angular/angular-cli/issues/31232"
+      ],
+      "sample": "npm error code ETARGET\nnpm error notarget No matching version found for @angular/cli@22.0.0 with a date before 6/2/2026"
+    },
+    {
+      "id": "not-a-dependency-workspace",
+      "from": 21,
+      "to": null,
+      "stage": "update",
+      "title": "ng update does not see packages inside an npm/pnpm/yarn workspace",
+      "evidence": "reported",
+      "ask": true,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "^package\\.json$",
+          "content": "\"workspaces\"\\s*:"
+        },
+        {
+          "file": "^pnpm-workspace\\.yaml$",
+          "content": "^packages:"
+        }
+      ],
+      "match": [
+        "Package '@angular/[\\w-]+' is not a dependency"
+      ],
+      "cause": "With the v21 CLI, an app that is a member of a package-manager workspace can be read as having no Angular dependency.",
+      "fix": "Run the command from the app folder, with its own node_modules installed. Reporters got past it by taking the app out of the workspace for the update and putting it back after; that is a temporary change, so ask first.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/32787"
+      ],
+      "sample": "Package '@angular/core' is not a dependency."
+    },
+    {
+      "id": "named-migration-node",
+      "from": 6,
+      "to": null,
+      "stage": "update",
+      "title": "The update command asks for a newer Node.js than this hop needs",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "The Angular CLI requires a minimum Node\\.js version of"
+      ],
+      "cause": "ng update downloads the newest CLI to run the update, and that CLI refuses the Node.js version of an older hop. CLI versions before 10.2.4, 11.2.16, 12.2.14 and 13.0.4 do it on every update, newer ones only with `--name` or `--migrate-only`. In any other case the Node.js in use is really too old for the target major.",
+      "fix": "On an old CLI, name the CLI of the hop as the official guide does: `NG_DISABLE_VERSION_CHECK=1 npx @angular/cli@N update @angular/core@N @angular/cli@N`; plan.mjs writes this form when it is needed. For a named or migrate-only run, set the same variable, so the installed CLI runs the migration. Otherwise switch to the Node.js version of the hop.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/24336",
+        "https://github.com/angular/angular-cli/blob/18.2.x/packages/angular/cli/src/commands/update/cli.ts",
+        "https://angular.dev/update-guide"
+      ],
+      "sample": "The Angular CLI requires a minimum Node.js version of v22.22.3 or v24.15.0 or v26.0.0."
+    },
+    {
+      "id": "lockfile-behind",
+      "from": 6,
+      "to": null,
+      "stage": "install",
+      "title": "A frozen install fails after the update",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "package\\.json and package-lock\\.json.{0,40}are in sync",
+        "ERR_PNPM_OUTDATED_LOCKFILE",
+        "lockfile would have been (modified|created) by this install",
+        "lockfile needs to be updated, but yarn was run with"
+      ],
+      "cause": "A migration can add a package to package.json without installing it. NgRx 18 does this with @ngrx/operators. The lockfile then misses the package.",
+      "fix": "Run a normal install, check that the lockfile gained only that package and its dependencies, and commit the lockfile. Then run the frozen install again.",
+      "source": [
+        "https://docs.npmjs.com/cli/v11/commands/npm-ci",
+        "https://github.com/ngrx/platform/blob/main/modules/effects/migrations/18_0_0-beta/index.ts"
+      ],
+      "sample": "npm error `npm ci` can only install packages when your package.json and package-lock.json or npm-shrinkwrap.json are in sync. Please update your lock file with `npm install` before continuing."
+    },
+    {
+      "id": "invalid-version",
+      "from": 21,
+      "to": 21,
+      "stage": "update",
+      "title": "ng update to v21 fails with an empty \"Invalid Version:\"",
+      "evidence": "reported",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "Invalid Version:\\s*$"
+      ],
+      "cause": "An installed package without a readable version (often a nested or linked one) reaches the semver check.",
+      "fix": "Reinstall with the frozen lockfile and run again with `--verbose` to see the package. Look for linked, `file:` or git dependencies without a \"version\" field.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/32517"
+      ],
+      "sample": "An unhandled exception occurred: Invalid Version: "
+    },
+    {
+      "id": "dev-engines",
+      "from": 21,
+      "to": null,
+      "stage": "update",
+      "title": "devEngines forbids npm during ng update",
+      "evidence": "maintainer",
+      "ask": true,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "^package\\.json$",
+          "content": "\"devEngines\"\\s*:"
+        }
+      ],
+      "match": [
+        "EBADDEVENGINES"
+      ],
+      "cause": "The CLI called npm to read or install packages while `devEngines` in package.json allows only another package manager.",
+      "fix": "Use the newest patch of the target CLI. If it still fails, ask to set `devEngines.packageManager.onFail` to \"warn\" for the update and restore it in the same hop.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/32643"
+      ],
+      "sample": "npm error code EBADDEVENGINES"
+    },
+    {
+      "id": "yarn-package-manager-field",
+      "from": 15,
+      "to": 19,
+      "stage": "update",
+      "title": "Yarn: \"The local project doesn't define a 'packageManager' field\"",
+      "evidence": "reported",
+      "ask": true,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "^\\.yarnrc\\.yml$"
+        }
+      ],
+      "match": [
+        "doesn't define a 'packageManager' field"
+      ],
+      "cause": "Yarn runs in the temporary CLI folder that ng update creates and fails there; the message about your package.json is misleading.",
+      "fix": "Install the target CLI in the project first, so no temporary CLI is needed (`yarn add -D @angular/cli@N`, then `yarn ng update ...`). The workaround in the issue is to run the update with npm and go back to Yarn afterwards; ask first, because it touches the lockfile.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/27731",
+        "https://github.com/angular/angular-cli/issues/23448"
+      ],
+      "sample": "Usage Error: The local project doesn't define a 'packageManager' field."
+    },
+    {
+      "id": "yarn-pnp",
+      "from": 9,
+      "to": null,
+      "stage": "update",
+      "title": "Yarn Plug'n'Play and ng update",
+      "evidence": "reported",
+      "ask": true,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "^\\.pnp\\.c?js$"
+        },
+        {
+          "file": "^\\.yarnrc\\.yml$",
+          "content": "nodeLinker:\\s*[\"']?pnp"
+        }
+      ],
+      "match": [
+        "Your application tried to access .+, but it isn't declared in (your dependencies|its dependencies|its package)"
+      ],
+      "cause": "ng update and many schematics read node_modules. With PnP there is none.",
+      "fix": "Ask to set `nodeLinker: node-modules` for the migration and return to PnP at the end, with `packageExtensions` for packages that miss a peer declaration.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/16980",
+        "https://github.com/angular/angular-cli/issues/26505"
+      ],
+      "sample": "Error: Your application tried to access @angular/compiler-cli, but it isn't declared in your dependencies; this makes the require call ambiguous and unsound."
+    },
+    {
+      "id": "private-package-lookup",
+      "from": 9,
+      "to": null,
+      "stage": "update",
+      "title": "ng update cannot read a private or non-npm package",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "(E401|E403|E404)\\b.*",
+        "404 Not Found - GET https?://"
+      ],
+      "cause": "ng update looks up every dependency. Private, workspace-only or jsr packages fail when the registry in .npmrc (root of the workspace) or its login does not cover them.",
+      "fix": "Check `npm view <package> version` from the project folder. Let the user log in to the registry; never read or write tokens.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/28834",
+        "https://github.com/angular/angular-cli/issues/27163"
+      ],
+      "sample": "npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/@acme%2fui - Not found"
+    },
+    {
+      "id": "schematics-module-missing",
+      "from": 8,
+      "to": null,
+      "stage": "update",
+      "title": "Cannot find module '@angular-devkit/core' or '@angular-devkit/schematics'",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "Cannot find module '@angular-devkit/(schematics|core|architect)[^']*'"
+      ],
+      "cause": "The installed CLI and its devkit packages do not match, usually after a partial install or mixed CLI versions. Or npm placed every copy of the devkit below other packages, and a library whose migrations load it without declaring it, such as NgRx, finds none.",
+      "fix": "Run a clean install from the lockfile, check `npm ls @angular-devkit/schematics`, and call the project CLI (`npx --no-install ng`), not a global one. When the message names a library such as @ngrx/effects, package.json is already updated but its migrations did not run: install `@angular-devkit/core` as a dev dependency at the CLI version, then run `ng update <package> --migrate-only --from=<old> --to=<new>` for every package of that group.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/16392"
+      ],
+      "sample": "Error: Cannot find module '@angular-devkit/schematics'"
+    },
+    {
+      "id": "migration-bad-encoding",
+      "from": 15,
+      "to": 20,
+      "stage": "update",
+      "title": "A migration cannot decode a file as UTF-8",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": "@angular/material 20.0.1",
+      "scan": [],
+      "match": [
+        "Failed to decode \"[^\"]+\" as UTF-8"
+      ],
+      "cause": "The v20 Material migration read every file of the workspace, including .git and .angular/cache.",
+      "fix": "Use @angular/material 20.0.1 or later for the hop. If the file named is one of yours, convert it to UTF-8 in its own commit.",
+      "source": [
+        "https://github.com/angular/components/issues/31248"
+      ],
+      "sample": "Migration failed: Failed to decode \"/.git/index\" as UTF-8 text"
+    },
+    {
+      "id": "non-utf8-source",
+      "from": 15,
+      "to": null,
+      "stage": "update",
+      "title": "Source files with a BOM or an old encoding break migrations",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.(ts|html|scss|css)$",
+          "encoding": true
+        }
+      ],
+      "match": [
+        "Character is out of bounds"
+      ],
+      "cause": "Migrations compute edit positions in decoded text. A UTF-8 BOM or Windows-1252 file shifts them or makes the edit fail; in the v20 Material migration files could also be rewritten with another encoding.",
+      "fix": "Before the hop, convert the listed files to UTF-8 without BOM in one commit of their own, and check special characters in the diff.",
+      "source": [
+        "https://github.com/angular/components/issues/27057",
+        "https://github.com/angular/components/issues/31259",
+        "https://github.com/angular/components/issues/31263"
+      ],
+      "sample": "Character is out of bounds"
+    },
+    {
+      "id": "migration-oom",
+      "from": 9,
+      "to": null,
+      "stage": "update",
+      "title": "A migration runs out of memory",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "Reached heap limit Allocation failed",
+        "JavaScript heap out of memory"
+      ],
+      "cause": "Migrations and builds load the whole TypeScript program. Large workspaces pass the default heap of Node.",
+      "fix": "Run the same command with `NODE_OPTIONS=--max-old-space-size=8192` for that run only. For v22.0 builds use 22.1 or later, which reduced memory. If `cleanup-unused-imports` still fails, run it per project.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/18109",
+        "https://github.com/angular/angular/issues/59813",
+        "https://github.com/angular/angular-cli/issues/33368"
+      ],
+      "sample": "FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory"
+    },
+    {
+      "id": "no-tsconfig-found",
+      "from": 9,
+      "to": null,
+      "stage": "modernize",
+      "title": "A migration finds no tsconfig",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "Could not find any tsconfig file",
+        "Could not find TypeScript project for project"
+      ],
+      "cause": "Schematics take the tsconfig from the official `build` and `test` targets. Custom builders, renamed targets or a missing `tsConfig` option hide it, and the migration changes nothing.",
+      "fix": "Add `tsConfig` to the build target options, or point a temporary build target at the right tsconfig, and run the migration again. A migration that printed this did not run: do not mark it done.",
+      "source": [
+        "https://github.com/angular/angular/issues/44481",
+        "https://github.com/angular/angular/issues/66865",
+        "https://github.com/angular/components/issues/23930"
+      ],
+      "sample": "Could not find any tsconfig file. Cannot run the inject migration."
+    },
+    {
+      "id": "v22-path-does-not-exist",
+      "from": 22,
+      "to": 22,
+      "stage": "update",
+      "title": "v22 core migration: Path \"app/...\" does not exist",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": "@angular/core 22.0.4",
+      "scan": [
+        {
+          "file": "(^|/)tsconfig[^/]*\\.json$",
+          "content": "\"rootDir\"\\s*:\\s*\"\\.?/?src/?\""
+        }
+      ],
+      "match": [
+        "Migration failed: Path \"(app|components|core|shared|environments)/[^\"]*\" does not exist"
+      ],
+      "cause": "Core migrations in 22.0.0 to 22.0.3 built wrong paths when tsconfig has `\"rootDir\": \"./src\"`.",
+      "fix": "Use @angular/core 22.0.4 or later. On an older 22.0 set `rootDir` to \"./\" for the migration and restore it after.",
+      "source": [
+        "https://github.com/angular/angular/issues/69174",
+        "https://github.com/angular/angular/issues/69527"
+      ],
+      "sample": "✖ Migration failed: Path \"app/app.ts\" does not exist."
+    },
+    {
+      "id": "v22-ng4003",
+      "from": 22,
+      "to": 22,
+      "stage": "build",
+      "title": "NG4003 after the strict templates migration",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": "after 22.3.4 (fix merged 2026-12-21)",
+      "scan": [
+        {
+          "file": "(^|/)tsconfig[^/]*\\.json$",
+          "content": "\"strictTemplates\"\\s*:\\s*false"
+        }
+      ],
+      "match": [
+        "NG4003",
+        "extendedDiagnostics.{0,80}strictTemplates"
+      ],
+      "cause": "The v22 migration adds an `extendedDiagnostics` block even when `strictTemplates` is false, and the compiler rejects that pair.",
+      "fix": "Remove only the `extendedDiagnostics` block the migration added, and record that strict templates stay off as an existing choice.",
+      "source": [
+        "https://github.com/angular/angular/issues/72595",
+        "https://github.com/angular/angular/pull/72596"
+      ],
+      "sample": "error NG4003: Angular compiler option \"extendedDiagnostics\" is configured, however \"strictTemplates\" is disabled."
+    },
+    {
+      "id": "v22-hydration-double-comma",
+      "from": 22,
+      "to": 22,
+      "stage": "update",
+      "title": "The incremental hydration migration writes \",,\"",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": "after 22.3.4 (fix merged 2026-12-21)",
+      "scan": [
+        {
+          "file": "\\.ts$",
+          "content": "provideClientHydration\\((?:[^()]|\\([^()]*\\))*,\\s*\\)"
+        }
+      ],
+      "match": [
+        "TS1135"
+      ],
+      "cause": "When the arguments of `provideClientHydration(` end with a trailing comma, the migration adds a second one.",
+      "fix": "Delete the extra comma. Or remove the trailing comma before the hop.",
+      "source": [
+        "https://github.com/angular/angular/issues/72603",
+        "https://github.com/angular/angular/pull/72605"
+      ],
+      "sample": "src/app/app.config.ts:14:5 - error TS1135: Argument expression expected."
+    },
+    {
+      "id": "v22-foreign-tsconfig",
+      "from": 22,
+      "to": 22,
+      "stage": "update",
+      "title": "v22 migrations edit tsconfig files of non-Angular projects",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": "@angular/core 22.1.5",
+      "scan": [
+        {
+          "file": "^nx\\.json$"
+        }
+      ],
+      "match": [
+        "TS5023.*angularCompilerOptions"
+      ],
+      "cause": "Before 22.1.5 the migration that sets `strictTemplates` changed every tsconfig, also those of Node or React projects in a monorepo.",
+      "fix": "Use @angular/core 22.1.5 or later; otherwise revert the edits in projects without Angular.",
+      "source": [
+        "https://github.com/angular/angular/issues/69837",
+        "https://github.com/nrwl/nx/issues/36390"
+      ],
+      "sample": "error TS5023: Unknown compiler option 'angularCompilerOptions'."
+    },
+    {
+      "id": "v22-optional-chaining",
+      "from": 22,
+      "to": 22,
+      "stage": "runtime",
+      "title": "Optional chaining in templates now gives undefined instead of null",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": "after 22.3.4 (fix merged 2026-12-21)",
+      "scan": [
+        {
+          "file": "\\.(html|ts)$",
+          "content": "(=\\s*\"|\\{\\{|@if\\s*\\()[^\"}\\n]*\\?\\.[\\w.]+\\s*(===|!==|<|>|\\+|-|\\*)"
+        }
+      ],
+      "match": [],
+      "cause": "The migration did not wrap `?.` inside comparisons and arithmetic. `null < 1` is true and `undefined < 1` is false, so a condition can flip without an error.",
+      "fix": "Read each hit. Make the missing case explicit, for example `(items?.length ?? 0) < 1`, and test the empty state.",
+      "source": [
+        "https://github.com/angular/angular/issues/72597",
+        "https://github.com/angular/angular/pull/72598"
+      ]
+    },
+    {
+      "id": "v22-babel-8",
+      "from": 22,
+      "to": 22,
+      "stage": "build",
+      "title": "NumericLiterals must be non-negative finite numbers",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": "@angular/compiler-cli 22.1.0 (uses @babel/core 8)",
+      "scan": [
+        {
+          "file": "^package\\.json$",
+          "content": "\"@babel/core\"\\s*:\\s*\"[^\"\\d]*8\\."
+        }
+      ],
+      "match": [
+        "NumericLiterals must be non-negative finite numbers"
+      ],
+      "cause": "An override or direct dependency forces @babel/core 8 on Angular 22.0.x, whose linker needs 7.29. From 22.1 @angular/compiler-cli itself uses version 8.",
+      "fix": "Remove the override so that @angular/compiler-cli gets the version it declares (`npm view @angular/compiler-cli@<version> dependencies`), or target 22.1 or later.",
+      "source": [
+        "https://github.com/angular/angular/issues/69559"
+      ],
+      "sample": "Cannot create property 'message' on string 'node_modules/@angular/material/fesm2022/progress-bar.mjs: NumericLiterals must be non-negative finite numbers."
+    },
+    {
+      "id": "v22-windows-access-violation",
+      "from": 22,
+      "to": 22,
+      "stage": "build",
+      "title": "ng build ends with exit code -1073741819 on Windows",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": "@angular/build 22.1.1",
+      "scan": [],
+      "match": [
+        "-1073741819",
+        "0xC0000005",
+        "\\b3221225477\\b"
+      ],
+      "cause": "Native crash when the build closes, seen only with @angular/build 22.1.0.",
+      "fix": "Move the CLI packages to 22.1.1 or later.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/33777"
+      ],
+      "sample": "ng build exited with code -1073741819 (0xC0000005)"
+    },
+    {
+      "id": "yarn1-engine-node",
+      "from": 6,
+      "to": null,
+      "stage": "install",
+      "title": "Yarn 1 stops because a package needs a newer Node.js",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "The engine \"node\" is incompatible with this module"
+      ],
+      "cause": "Yarn 1 enforces the engines field of every package, also of indirect ones; npm and pnpm only warn. A CLI update can bring one that needs a newer Node.js than Angular does: Angular CLI 20 and 21 bring @hono/node-server through @modelcontextprotocol/sdk, and its 2.2.0 needs Node.js 22.12, while Angular 20 also runs on 20.19.",
+      "fix": "Use a Node.js version that both accept (for this case 22.12 or later, also in CI and Docker files; ask first). If the project has to stay on the older one, pin the indirect package in \"resolutions\" to its last version that fits (here \"@hono/node-server\": \"^1.19.9\"). Do not use --ignore-engines.",
+      "source": [
+        "https://classic.yarnpkg.com/en/docs/package-json#engines-",
+        "https://www.npmjs.com/package/@hono/node-server"
+      ],
+      "sample": "error @hono/node-server@2.2.0: The engine \"node\" is incompatible with this module. Expected version \">=22.12.0\". Got \"20.20.2\""
+    },
+    {
+      "id": "cli-forced-rxjs",
+      "from": 16,
+      "to": null,
+      "stage": "update",
+      "title": "The CLI runs with the RxJS of the project instead of its own",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "^package\\.json$",
+          "content": "\"(resolutions|overrides)\"\\s*:\\s*\\{[^]*?\"([^\"]*/)?rxjs\"\\s*:"
+        }
+      ],
+      "match": [
+        "rxjs_1\\.\\w+\\) is not a function"
+      ],
+      "cause": "From v16 the CLI packages bring their own RxJS 7 (until v15 they used 6.6.7). A resolutions or overrides entry for rxjs, also one nested under a package that has @angular/cli as a peer, replaces it with the RxJS 6 of the project, and ng update or ng build stops.",
+      "fix": "Remove rxjs from resolutions or overrides, install, and check that node_modules/@angular-devkit/schematics resolves RxJS 7. If the entry was there for a reason, updating the project itself to RxJS 7 solves both.",
+      "source": [
+        "https://docs.npmjs.com/cli/configuring-npm/package-json#overrides",
+        "https://github.com/ReactiveX/rxjs/blob/7.x/CHANGELOG.md"
+      ],
+      "sample": "✖ Migration failed: (0 , rxjs_1.first) is not a function"
+    },
+    {
+      "id": "rxjs-root-operators",
+      "from": 16,
+      "to": null,
+      "stage": "build",
+      "title": "A library imports operators from rxjs, and the project still has RxJS 6",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "export '\\w+' \\(imported as '\\w+'\\) was not found in 'rxjs' ",
+        "No matching export in \"[^\"]*rxjs[^\"]*\" for import",
+        "\"\\w+\" is not exported by \"[^\"]*node_modules/rxjs/"
+      ],
+      "cause": "RxJS exports operators from the root entry only since 7.2. Libraries built for newer Angular versions use that, often without declaring RxJS 7 as a peer, while Angular itself still accepts RxJS 6.5.",
+      "fix": "Update rxjs to the newest 7.x in its own commit (Angular 12.2 and later accept it), then go on with the hop.",
+      "source": [
+        "https://github.com/ReactiveX/rxjs/blob/7.x/CHANGELOG.md",
+        "https://rxjs.dev/guide/importing"
+      ],
+      "sample": "./node_modules/ng-zorro-antd/fesm2022/ng-zorro-antd-icon.mjs:232:6-18 - Error: export 'debounceTime' (imported as 'debounceTime') was not found in 'rxjs' (possible exports: AsyncSubject)"
+    },
+    {
+      "id": "provide-initializer-deps",
+      "from": 19,
+      "to": 21,
+      "stage": "build",
+      "title": "The provide-initializer migration writes code that does not compile",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "error TS2554[^\\n]*\\n[^\\n]*initializerFn"
+      ],
+      "cause": "An APP_INITIALIZER with deps and a factory without parameters, the usual way to start a service such as Sentry.TraceService, becomes a call with one argument too many. nx migrate runs this optional migration without asking.",
+      "fix": "Keep the injection and drop the argument: `provideAppInitializer(() => { inject(TheService); })`. APP_INITIALIZER still works, so reverting the file is fine too.",
+      "source": [
+        "https://github.com/angular/angular/issues/58788",
+        "https://angular.dev/api/core/provideAppInitializer"
+      ],
+      "sample": "Error: libs/shell.module.ts:64:61 - error TS2554: Expected 0 arguments, but got 1.\n64         const initializerFn = (() => (): void => undefined)(inject(Sentry.TraceService));"
+    },
+    {
+      "id": "angular-eslint-new-rules",
+      "from": 19,
+      "to": null,
+      "stage": "test",
+      "title": "Lint fails across the project on rules nobody turned on",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "@angular-eslint/(prefer-standalone|prefer-inject|prefer-on-push-component-change-detection)\\b"
+      ],
+      "cause": "New majors of angular-eslint add modernization rules to the recommended config: prefer-standalone in 19 (while the Angular 19 migration adds standalone: false to the same components), prefer-inject in 20, prefer-on-push-component-change-detection in 22.",
+      "fix": "Turn the new rule off for the upgrade; standalone, inject() and OnPush are separate steps. In Nx every project config extends plugin:@nx/angular itself, so the root config cannot turn it off: set it in the same override of each project.",
+      "source": [
+        "https://github.com/angular-eslint/angular-eslint/blob/v19.0.0/packages/angular-eslint/src/configs/ts-recommended.ts",
+        "https://github.com/angular-eslint/angular-eslint/blob/v20.0.0/packages/angular-eslint/src/configs/ts-recommended.ts",
+        "https://github.com/angular-eslint/angular-eslint/blob/v22.0.0/packages/angular-eslint/src/configs/ts-recommended.ts"
+      ],
+      "sample": "  10:1  error  Components, Directives and Pipes should be standalone  @angular-eslint/prefer-standalone"
+    },
+    {
+      "id": "ngrx-mockstore-leak",
+      "from": 13,
+      "to": 13,
+      "stage": "test",
+      "title": "Tests fail now and then: mocked NgRx selectors leak into the next test",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.spec\\.ts$",
+          "content": "\\.overrideSelector\\(|\\bselectors:\\s*\\[\\s*\\{\\s*selector:"
+        }
+      ],
+      "match": [],
+      "cause": "NgRx 13.0.2 removed the hook that reset MockStore after each test, and the Angular 13 migration turns module teardown off in test.ts. A selector mocked in one test keeps its value in the next. Jasmine runs tests in random order, so the suite passes most of the time.",
+      "fix": "Add to test.ts: `jasmine.getEnv().afterEach(() => { TestBed.inject(MockStore, null)?.resetSelectors(); });` with MockStore from @ngrx/store/testing. With Jest use a plain `afterEach` in the setup file. Turning module teardown on is the other way.",
+      "source": [
+        "https://github.com/ngrx/platform/issues/3264",
+        "https://github.com/ngrx/platform/pull/3245",
+        "https://github.com/ngrx/platform/pull/3294"
+      ]
+    },
+    {
+      "id": "ngrx-esm-exports",
+      "from": 22,
+      "to": 22,
+      "stage": "update",
+      "title": "NgRx migration: exports is not defined in ES module scope",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "dep": "@ngrx/store",
+          "below": 22
+        }
+      ],
+      "match": [
+        "exports is not defined in ES module scope"
+      ],
+      "cause": "The package was built by an ng-packagr that writes `\"type\": \"module\"` in package.json, so its CommonJS migration files are loaded as ESM.",
+      "fix": "Use the newest patch of the NgRx target major. If the migration still cannot load, install the version without migrations, apply the changes of the NgRx migration guide by hand, and log it.",
+      "source": [
+        "https://github.com/ngrx/platform/issues/5216",
+        "https://github.com/ng-packagr/ng-packagr/issues/3343"
+      ],
+      "sample": "ReferenceError: exports is not defined in ES module scope"
+    },
+    {
+      "id": "ts6-deprecated-option",
+      "from": 22,
+      "to": null,
+      "stage": "build",
+      "title": "TypeScript 6 reports a deprecated compiler option",
+      "evidence": "docs",
+      "ask": true,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "(^|/)tsconfig[^/]*\\.json$",
+          "content": "\"(baseUrl|downlevelIteration|outFile)\"\\s*:|\"moduleResolution\"\\s*:\\s*\"(node|node10|classic)\"|\"target\"\\s*:\\s*\"es5\"|\"module\"\\s*:\\s*\"(amd|umd|system|systemjs|none)\"|\"(esModuleInterop|allowSyntheticDefaultImports|alwaysStrict)\"\\s*:\\s*false"
+        }
+      ],
+      "match": [
+        "TS5101",
+        "TS5107",
+        "is deprecated and will stop functioning in TypeScript 7"
+      ],
+      "cause": "TypeScript 6.0 deprecates `target: es5`, `downlevelIteration`, `moduleResolution: node|classic`, `baseUrl`, the AMD/UMD/SystemJS modules, `outFile`, and `false` for `esModuleInterop`, `allowSyntheticDefaultImports` and `alwaysStrict`.",
+      "fix": "Change the option: `moduleResolution: \"bundler\"`; drop `baseUrl` and write `paths` relative to the tsconfig (`\"@app/*\": [\"./src/app/*\"]`); drop `downlevelIteration`. `\"ignoreDeprecations\": \"6.0\"` only delays it to TypeScript 7, so ask first.",
+      "source": [
+        "https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/"
+      ],
+      "sample": "error TS5107: Option 'moduleResolution=node10' is deprecated and will stop functioning in TypeScript 7.0. Specify compilerOption '\"ignoreDeprecations\": \"6.0\"' to silence this error."
+    },
+    {
+      "id": "ts6-types-empty",
+      "from": 22,
+      "to": null,
+      "stage": "build",
+      "title": "TypeScript 6 no longer includes every @types package",
+      "evidence": "docs",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "TS2(304|580|582|591|593)\\b.*Cannot find name '(describe|it|expect|beforeEach|jasmine|jest|process|Buffer|require|module|global|__dirname)'"
+      ],
+      "cause": "`types` now defaults to an empty list, so @types/jasmine, @types/jest and @types/node are not picked up on their own.",
+      "fix": "Name them: `\"types\": [\"jasmine\"]` (or jest, vitest/globals) in the spec tsconfig, `\"types\": [\"node\"]` where server code needs it.",
+      "source": [
+        "https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/"
+      ],
+      "sample": "src/app/app.spec.ts:4:1 - error TS2593: Cannot find name 'describe'. Do you need to install type definitions for a test runner?"
+    },
+    {
+      "id": "ts6-root-dir",
+      "from": 22,
+      "to": null,
+      "stage": "build",
+      "title": "TypeScript 6 changes the default rootDir",
+      "evidence": "docs",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "TS5011",
+        "The common source directory of .+ is .+ The 'rootDir' setting must be explicitly set"
+      ],
+      "cause": "`rootDir` now defaults to the folder of the tsconfig instead of the common folder of the sources.",
+      "fix": "Set `rootDir` explicitly. On v22.0.0 to 22.0.3 do it after `ng update`, because `./src` broke the core migrations there.",
+      "source": [
+        "https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/",
+        "https://github.com/angular/angular/issues/69174"
+      ],
+      "sample": "error TS5011: The common source directory of 'tsconfig.app.json' is './src'. The 'rootDir' setting must be explicitly set to this or another path to adjust your output's file layout."
+    },
+    {
+      "id": "ts6-side-effect-import",
+      "from": 22,
+      "to": null,
+      "stage": "build",
+      "title": "TypeScript 6 checks side-effect imports",
+      "evidence": "docs",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "TS2882",
+        "Cannot find module or type declarations for side-effect import"
+      ],
+      "cause": "`noUncheckedSideEffectImports` is on by default, so `import \"./styles.css\"` or a script without types must resolve.",
+      "fix": "Correct the path if it is wrong. For real assets add a declaration such as `declare module \"*.css\";` in a .d.ts file that the tsconfig includes.",
+      "source": [
+        "https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/"
+      ],
+      "sample": "error TS2882: Cannot find module or type declarations for side-effect import of './legacy.css'."
+    },
+    {
+      "id": "ts6-tsc-file-args",
+      "from": 22,
+      "to": null,
+      "stage": "build",
+      "title": "tsc file.ts next to a tsconfig is an error",
+      "evidence": "docs",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "^package\\.json$",
+          "content": "\"\\s*:\\s*\"[^\"]*\\btsc\\s+[\\w./-]+\\.ts\\b"
+        }
+      ],
+      "match": [
+        "TS5112"
+      ],
+      "cause": "TypeScript 6 stops when files are given on the command line and a tsconfig.json is present.",
+      "fix": "Use `tsc -p <tsconfig>` with the file in it, or add `--ignoreConfig` if the script never used the tsconfig.",
+      "source": [
+        "https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/"
+      ],
+      "sample": "error TS5112: tsconfig.json is present but will not be loaded if files are specified on commandline. Use '--ignoreConfig' to skip this error."
+    },
+    {
+      "id": "module-resolution-bundler",
+      "from": 20,
+      "to": null,
+      "stage": "build",
+      "title": "Angular entry points do not resolve with moduleResolution node",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "(^|/)tsconfig[^/]*\\.json$",
+          "content": "\"moduleResolution\"\\s*:\\s*\"(node|node10|classic)\""
+        }
+      ],
+      "match": [
+        "(TS2307|TS2792).*'@angular/(common/http|core/rxjs-interop|platform-browser/animations|core/testing|common/http/testing|router/testing|ssr/node)"
+      ],
+      "cause": "`moduleResolution: node` ignores the `exports` map of packages. The v20 and v21 CLI migrations set `bundler`, but they can miss tsconfig files it does not know.",
+      "fix": "Set `\"moduleResolution\": \"bundler\"` with `\"module\": \"preserve\"` or `\"es2022\"` in every tsconfig that compiles Angular code, also those for tests, Storybook and e2e.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/32925"
+      ],
+      "sample": "error TS2307: Cannot find module '@angular/common/http' or its corresponding type declarations."
+    },
+    {
+      "id": "jest-core-testing",
+      "from": 20,
+      "to": null,
+      "stage": "test",
+      "title": "Jest: Cannot find module '@angular/core/testing'",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "dep": "jest-preset-angular"
+        }
+      ],
+      "match": [
+        "Cannot find module '@angular/core/testing'"
+      ],
+      "cause": "jest-preset-angular with a tsconfig that resolves packages in the old way. deps-check.json shows if the preset also has to move.",
+      "fix": "Use the jest-preset-angular version for this Angular, and set `isolatedModules: true` in the spec tsconfig, as the maintainers advise.",
+      "source": [
+        "https://github.com/thymikee/jest-preset-angular/issues/3529"
+      ],
+      "sample": "Cannot find module '@angular/core/testing' or its corresponding type declarations."
+    },
+    {
+      "id": "jest-locales",
+      "from": 13,
+      "to": null,
+      "stage": "test",
+      "title": "Jest cannot load @angular/common/locales",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.ts$",
+          "content": "@angular/common/locales/",
+          "dep": "jest"
+        }
+      ],
+      "match": [
+        "Cannot find module '@angular/common/locales/[^']+'",
+        "@angular[\\\\/]common[\\\\/]locales[\\\\/][\\s\\S]{0,400}(SyntaxError|Unexpected token 'export')"
+      ],
+      "cause": "Locale files are ES modules: `.mjs` from v13 and `.js` from v20. A Jest config that transforms only `.mjs` breaks at v20.",
+      "fix": "v13 to v19: map `@angular/common/locales/(.*)$` to the `.mjs` file with moduleNameMapper. From v20: let `transformIgnorePatterns` include `@angular/common/locales`, for example `node_modules/(?!(.*\\.mjs$|@angular/common/locales/.*\\.js$))`.",
+      "source": [
+        "https://github.com/thymikee/jest-preset-angular/issues/1147",
+        "https://github.com/angular/angular/issues/61801"
+      ],
+      "sample": "Cannot find module '@angular/common/locales/fr'"
+    },
+    {
+      "id": "ng0908-zone-missing",
+      "from": 20,
+      "to": null,
+      "stage": "test",
+      "title": "NG0908: In this configuration Angular requires Zone.js",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "NG0?908"
+      ],
+      "cause": "The app or test bed uses zone change detection, but zone.js is not loaded. Common after moving tests to the unit-test builder or removing polyfills.",
+      "fix": "App that keeps zones: add `zone.js` to the build polyfills and `zone.js`, `zone.js/testing` to the test polyfills. Zoneless app: add `provideZonelessChangeDetection()` to the test providers (default from v21).",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/31934"
+      ],
+      "sample": "Error: NG0908: In this configuration Angular requires Zone.js"
+    },
+    {
+      "id": "ng0100-tests",
+      "from": 19,
+      "to": null,
+      "stage": "test",
+      "title": "New NG0100 errors in unit tests",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "(^|/)test\\.ts$",
+          "content": "initTestEnvironment",
+          "hops": [
+            21,
+            21
+          ]
+        }
+      ],
+      "match": [
+        "NG0?100\\b"
+      ],
+      "cause": "The test bed is zoneless by default from v21, and there `fixture.detectChanges()` also checks that nothing changed outside signals or markForCheck. Projects with their own `test.ts` do not get the provider the migration adds.",
+      "fix": "To keep zone behavior in the upgrade, add `provideZoneChangeDetection()` to the test environment. If the error is real, set inputs with `fixture.componentRef.setInput()` and wait with `await fixture.whenStable()`.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/32047",
+        "https://github.com/angular/angular/issues/59082"
+      ],
+      "sample": "ERROR Error: NG0100: ExpressionChangedAfterItHasBeenCheckedError"
+    },
+    {
+      "id": "vitest-proxyzone",
+      "from": 21,
+      "to": null,
+      "stage": "test",
+      "title": "fakeAsync fails under Vitest: Expected to be running in 'ProxyZone'",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.spec\\.ts$",
+          "content": "\\b(fakeAsync|waitForAsync)\\s*\\(",
+          "dep": "vitest"
+        }
+      ],
+      "match": [
+        "Expected to be running in 'ProxyZone'"
+      ],
+      "cause": "zone.js patches Jasmine and Jest on its own, not Vitest.",
+      "fix": "Add `zone.js/plugins/vitest-patch` to the test polyfills to keep the tests as they are. For new code use `vi.useFakeTimers()` with the async helpers (`vi.advanceTimersByTimeAsync`).",
+      "source": [
+        "https://github.com/angular/angular/issues/66150",
+        "https://angular.dev/guide/testing/migrating-to-vitest"
+      ],
+      "sample": "Error: Expected to be running in 'ProxyZone', but it was not found."
+    },
+    {
+      "id": "vitest-failed-import",
+      "from": 21,
+      "to": null,
+      "stage": "test",
+      "title": "Vitest: Failed to import test file",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "Failed to import test file"
+      ],
+      "cause": "A test file throws while loading. In the reported case a library needed the JIT compiler and it was not loaded.",
+      "fix": "Read the nested error first. If it says the JIT compiler is not available, add `@angular/compiler` to the test polyfills.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/31993"
+      ],
+      "sample": "Error: Failed to import test file /src/app/app.spec.ts"
+    },
+    {
+      "id": "vitest-runner-casing",
+      "from": 21,
+      "to": 22,
+      "stage": "test",
+      "title": "Vitest failed to find the runner on Windows",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": "@angular/cli 22.0.8 and 22.1.3",
+      "scan": [],
+      "match": [
+        "Vitest failed to find the (runner|current suite)"
+      ],
+      "cause": "The shell was opened with another drive-letter case (`c:\\` and `C:\\`), so Node loads vitest twice.",
+      "fix": "Open the folder with the real casing (`cd C:\\...`), or use CLI 22.0.8, 22.1.3 or later.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/33559"
+      ],
+      "sample": "Error: Vitest failed to find the runner. One of the following is possible:"
+    },
+    {
+      "id": "test-aot-missing-pipe",
+      "from": 21,
+      "to": null,
+      "stage": "test",
+      "title": "NG8001/NG8004 only in the new unit tests",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "NG800[14]\\b"
+      ],
+      "cause": "The unit-test builder compiles the files of the spec tsconfig ahead of time. A component that is declared in an NgModule has no known pipes or elements when that module is not in the program.",
+      "fix": "In tests: add the NgModule files to the spec tsconfig (`\"include\": [\"src/**/*.ts\"]`), or use a build target with `aot: false` for tests. In the app itself: a module or standalone import is missing.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/32026",
+        "https://github.com/angular/angular/issues/65665",
+        "https://github.com/angular/angular/issues/66886"
+      ],
+      "sample": "X [ERROR] NG8004: No pipe found with name 'async'."
+    },
+    {
+      "id": "ssr-host",
+      "from": 19,
+      "to": null,
+      "stage": "serve",
+      "title": "SSR rejects the host or falls back to client rendering",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "dep": "@angular/ssr"
+        }
+      ],
+      "match": [
+        "(URL with hostname|Header \"[\\w-]+\").{0,120}is not allowed",
+        "NG_ALLOWED_HOSTS"
+      ],
+      "cause": "SSR validates the Host header since 19.2.21, 20.3.17 and 21.1.5. Unknown hosts get a client-only page there, and HTTP 400 from v22.",
+      "fix": "List every real host in `allowedHosts`. Multi-tenant servers can pass them with the `NG_ALLOWED_HOSTS` environment variable. Behind a proxy, set `trustProxyHeaders`. Do not allow every host.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/32729",
+        "https://angular.dev/best-practices/security"
+      ],
+      "sample": "ERROR: Bad Request (\"http://shop.example.com/\"). URL with hostname \"shop.example.com\" is not allowed."
+    },
+    {
+      "id": "v20-left-hand-side",
+      "from": 20,
+      "to": null,
+      "stage": "build",
+      "title": "Invalid left-hand side in assignment",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.(html|ts)$",
+          "content": "\\[\\([\\w.]+\\)\\]\\s*=\\s*\"[^\"]*(\\?\\.|\\|\\||&&|\\(\\)|!\\.|\\?\\?|\\s\\?\\s)[^\"]*\""
+        }
+      ],
+      "match": [
+        "Invalid left-hand side in assignment"
+      ],
+      "cause": "A two-way binding whose expression cannot be assigned, such as `[(ngModel)]=\"a?.b\"` or `\"a || b\"`. Older compilers let it pass.",
+      "fix": "Split it: `[ngModel]=\"a?.b\" (ngModelChange)=\"setB($event)\"`.",
+      "source": [
+        "https://github.com/angular/angular/issues/62837"
+      ],
+      "sample": "SyntaxError: Invalid left-hand side in assignment"
+    },
+    {
+      "id": "v20-material-css-vars",
+      "from": 20,
+      "to": 20,
+      "stage": "update",
+      "title": "Material 20 renames only the first CSS variable in a file",
+      "evidence": "reported",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.(scss|css|html|ts)$",
+          "content": "--mdc-[\\w-]+[\\s\\S]*--mdc-[\\w-]+"
+        }
+      ],
+      "match": [],
+      "cause": "The v20 migration replaced each token name only once per file.",
+      "fix": "After the update search again for `--mdc-` and rename what is left to the `--mat-` tokens of the installed version.",
+      "source": [
+        "https://github.com/angular/components/issues/31276"
+      ]
+    },
+    {
+      "id": "fn-is-not-a-function",
+      "from": 19,
+      "to": null,
+      "stage": "runtime",
+      "title": "fn is not a function, from a library",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "TypeError: fn is not a function",
+        "ɵɵ(StandaloneFeature|InputTransformsFeature)"
+      ],
+      "cause": "A library was published fully compiled. It calls private instructions (`ɵɵStandaloneFeature`, `ɵɵInputTransformsFeature`) that v19 removed. The same happens with a federated remote built with another Angular than the host.",
+      "fix": "Update the library to a version built with `\"compilationMode\": \"partial\"`. If it is your own library, build it with ng-packagr in production mode. For federation, move host and remotes in the same hop.",
+      "source": [
+        "https://github.com/angular/angular/issues/59529",
+        "https://github.com/angular/angular/issues/59399",
+        "https://github.com/angular/angular/issues/60033"
+      ],
+      "sample": "TypeError: fn is not a function\n    at definition.features?.forEach"
+    },
+    {
+      "id": "ng0950-query",
+      "from": 19,
+      "to": null,
+      "stage": "runtime",
+      "title": "NG0950: required input or query read too early",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "NG0?95[01]\\b"
+      ],
+      "cause": "A required signal input or query is read before Angular set it, for example in the constructor, a field initializer or an effect of the parent.",
+      "fix": "Read it in ngOnInit, a computed or a template. If a migration made the input or query `required`, turn that one back to optional.",
+      "source": [
+        "https://github.com/angular/angular/issues/59067",
+        "https://angular.dev/errors/NG0950"
+      ],
+      "sample": "Error: NG0950: Input is required but no value is available yet."
+    },
+    {
+      "id": "less-undefined-json",
+      "from": 19,
+      "to": 19,
+      "stage": "build",
+      "title": "\"undefined\" is not valid JSON [plugin angular-less]",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": "@angular/cli 19.2.1",
+      "scan": [
+        {
+          "file": "\\.less$"
+        }
+      ],
+      "match": [
+        "\"undefined\" is not valid JSON \\[plugin angular-less\\]"
+      ],
+      "cause": "Less files built with style source maps on, in CLI 19.2.0.",
+      "fix": "Use CLI 19.2.1 or later.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/29719"
+      ],
+      "sample": "✘ [ERROR] \"undefined\" is not valid JSON [plugin angular-less]"
+    },
+    {
+      "id": "m2-theming-regex",
+      "from": 18,
+      "to": 18,
+      "stage": "update",
+      "title": "Material 18 theming migration: Nothing to repeat",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.scss$",
+          "content": "@use\\s+['\"]@angular/material['\"]\\s+as\\s+\\*"
+        }
+      ],
+      "match": [
+        "Invalid regular expression: .*Nothing to repeat"
+      ],
+      "cause": "The `m2-theming-v18` migration puts the namespace of `@use \"@angular/material\" as <name>` into a regex. With `as *` that regex is invalid. Material 18 never got a fix.",
+      "fix": "Before the hop, change the line to `@use \"@angular/material\" as mat;` and prefix the calls with `mat.`. Then run the Material update again.",
+      "source": [
+        "https://github.com/angular/components/issues/30827",
+        "https://github.com/angular/components/issues/30921"
+      ],
+      "sample": "× Migration failed: Invalid regular expression: /*\\.define-light-theme\\(/: Nothing to repeat"
+    },
+    {
+      "id": "http-module-import-removed",
+      "from": 18,
+      "to": 18,
+      "stage": "build",
+      "title": "The HTTP migration removes an import that is still used",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.ts$",
+          "content": "importProvidersFrom\\([^)]*\\bHttpClient(Xsrf|Jsonp)?Module\\b|exports\\s*:\\s*\\[[^\\]]*\\bHttpClient(Xsrf|Jsonp)?Module\\b|(const|let)\\s+\\w+[^=;]*=\\s*\\[[^\\]]*\\bHttpClient(Xsrf|Jsonp)?Module\\b"
+        }
+      ],
+      "match": [
+        "Cannot find name 'HttpClient(Xsrf|Jsonp|Testing)?(Testing)?Module'"
+      ],
+      "cause": "`migration-http-providers` removes HttpClientModule from the import line of every file, but rewrites it only inside `imports: [...]` of NgModule, Component and TestBed. `exports: [HttpClientModule]`, shared arrays and `importProvidersFrom(HttpClientModule)` keep the name without its import.",
+      "fix": "Replace `importProvidersFrom(HttpClientModule)` with `provideHttpClient(withInterceptorsFromDi())`. Delete HttpClientModule from `exports` and shared arrays, and make sure the root module or app config provides `provideHttpClient(withInterceptorsFromDi())` once. Do it before the hop when the app is on v15 or later, so the migration has nothing left to break.",
+      "source": [
+        "https://github.com/angular/angular/blob/18.2.x/packages/core/schematics/migrations/http-providers/utils.ts"
+      ],
+      "sample": "src/app/app.config.ts(11,58): error TS2304: Cannot find name 'HttpClientModule'."
+    },
+    {
+      "id": "concat-latest-from",
+      "from": 18,
+      "to": 18,
+      "stage": "update",
+      "title": "NgRx 18 migration garbles imports",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": "@ngrx/store 18.0.1",
+      "scan": [
+        {
+          "file": "\\.ts$",
+          "content": "\\bconcatLatestFrom\\b",
+          "dep": "@ngrx/effects"
+        }
+      ],
+      "match": [],
+      "cause": "In @ngrx/store 18.0.0 the `concatLatestFrom` migration wrote broken or duplicate import lines, also in files that do not use it.",
+      "fix": "Go to the newest 18.x of NgRx, not 18.0.0, and read the import lines of that commit. The operator now comes from `@ngrx/operators`.",
+      "source": [
+        "https://github.com/ngrx/platform/issues/4406"
+      ]
+    },
+    {
+      "id": "v22-model-output",
+      "from": 22,
+      "to": 22,
+      "stage": "build",
+      "title": "A model and an output with the same event name",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.ts$",
+          "content": "\\b(\\w+)\\s*=\\s*model\\b[\\s\\S]*\\b\\1Change\\s*=\\s*output\\b|\\b(\\w+)Change\\s*=\\s*output\\b[\\s\\S]*\\b\\2\\s*=\\s*model\\b|@Output\\([^)]*\\)\\s*(\\w+)Change\\b[\\s\\S]*\\b\\3\\s*=\\s*model\\b"
+        }
+      ],
+      "match": [],
+      "cause": "`foo = model()` already declares the output `fooChange`. A second `fooChange` output is an error from v22.",
+      "fix": "Drop the extra output if it only repeats the model. Otherwise use `input({alias: \"foo\"})` with a `linkedSignal` and keep the output, as shown in the issue.",
+      "source": [
+        "https://github.com/angular/angular/issues/67340"
+      ]
+    },
+    {
+      "id": "v22-ui-not-updating",
+      "from": 22,
+      "to": null,
+      "stage": "runtime",
+      "title": "The UI stops updating after v22",
+      "evidence": "reported",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [],
+      "cause": "Components without `changeDetection` are OnPush from v22. The `change-detection-eager` migration keeps the old behavior only in the components it finds, not in libraries, generated code or components added later.",
+      "fix": "Check that the migration commit touched the component. To keep the upgrade behavior-neutral set `ChangeDetectionStrategy.Eager` there. Moving state to signals belongs to Phase 4. Do not sprinkle detectChanges().",
+      "source": [
+        "https://github.com/angular/angular/issues/69530",
+        "https://github.com/angular/angular/issues/69220"
+      ]
+    },
+    {
+      "id": "build-hangs-21-2",
+      "from": 21,
+      "to": 21,
+      "stage": "build",
+      "title": "ng build finishes but the process never exits",
+      "evidence": "reported",
+      "ask": false,
+      "fixedIn": "@angular/build 22.1.0",
+      "scan": [],
+      "match": [
+        "timed? ?out.{0,40}ng build"
+      ],
+      "cause": "@angular/build 21.2.14 to 21.2.18 can leave esbuild running, for example when one file has two identical style blocks.",
+      "fix": "Remove the duplicated style, or pin 21.2.13 for the CLI packages of this hop. The fix is in CLI 22.1.0; the v21 line only gets security fixes.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/33497",
+        "https://github.com/angular/angular-cli/issues/33480"
+      ],
+      "sample": "timed out after 1800s: npx ng build"
+    },
+    {
+      "id": "app-builder-browser-folder",
+      "from": 17,
+      "to": null,
+      "stage": "build",
+      "title": "The application builder writes to dist/<app>/browser",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "(^|/)(angular|project|workspace)\\.json$",
+          "content": "\"builder\"\\s*:\\s*\"@angular[^\"]*:application\"[\\s\\S]{0,400}\"outputPath\"\\s*:\\s*\""
+        }
+      ],
+      "match": [
+        "(ENOENT|no such file).*dist[\\\\/][^\\s'\"]*index\\.html"
+      ],
+      "cause": "The `application` builder puts browser files in a `browser` subfolder. Dockerfiles, CI jobs, .NET/Java hosts and Capacitor/Cordova configs still read the old path.",
+      "fix": "Update the consumers, or use `\"outputPath\": { \"base\": \"dist/app\", \"browser\": \"\" }` when there is no SSR. `--output-path` on the command line always creates the folder.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/26304",
+        "https://angular.dev/tools/cli/build-system-migration"
+      ],
+      "sample": "ENOENT: no such file or directory, open '/app/dist/shop/index.html'"
+    },
+    {
+      "id": "app-builder-options",
+      "from": 17,
+      "to": null,
+      "stage": "build",
+      "title": "The builder and its options do not match",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "(^|/)(angular|project|workspace)\\.json$",
+          "content": "\"builder\"\\s*:\\s*\"@angular[^\"]*:application\"[\\s\\S]{0,900}\"(main|vendorChunk|commonChunk|buildOptimizer|ngswConfigPath|resourcesOutputPath)\"\\s*:"
+        }
+      ],
+      "match": [
+        "must have required property '(browser|main)'",
+        "must NOT have additional properties\\((main|vendorChunk|commonChunk|buildOptimizer|ngswConfigPath|resourcesOutputPath|browser)\\)"
+      ],
+      "cause": "The `application` builder uses `browser`; `browser`, `browser-esbuild` and custom webpack builders use `main`. The builder name was changed without its options, or the reverse.",
+      "fix": "application: `main`→`browser`, `polyfills` as an array, `ngswConfigPath`→`serviceWorker`, delete `vendorChunk`, `commonChunk`, `buildOptimizer`, `resourcesOutputPath`. Custom webpack: keep `main`. Better: run `use-application-builder`.",
+      "source": [
+        "https://github.com/just-jeb/angular-builders/issues/1595",
+        "https://angular.dev/tools/cli/build-system-migration"
+      ],
+      "sample": "Error: Schema validation failed with the following errors:\n  Data path \"\" must have required property 'browser'."
+    },
+    {
+      "id": "use-application-builder-path",
+      "from": 17,
+      "to": null,
+      "stage": "modernize",
+      "title": "use-application-builder: Path \"src/main.ts\" does not exist",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "(^|/)(angular|project|workspace)\\.json$",
+          "content": "\"builder\"\\s*:\\s*\"[^\"]*:server\"[\\s\\S]{0,300}\"main\"\\s*:\\s*\"[^\"]*src/main\\.ts\""
+        }
+      ],
+      "match": [
+        "Path \"[^\"]*main\\.ts\" does not exist"
+      ],
+      "cause": "The `server` target has the same `main` as the browser build, so the migration handles the file twice.",
+      "fix": "Point the server target at its own entry (`src/main.server.ts` or `server.ts`), or remove the target if the app has no SSR. Then run it again.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/29661"
+      ],
+      "sample": "Migration failed: Path \"src/main.ts\" does not exist"
+    },
+    {
+      "id": "namespace-import-call",
+      "from": 17,
+      "to": null,
+      "stage": "runtime",
+      "title": "import * as x is called as a function",
+      "evidence": "docs",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.ts$",
+          "content": "import\\s+\\*\\s+as\\s+(moment|dayjs|cloneDeep|debounce|express|classNames|numeral|Big)\\s+from"
+        }
+      ],
+      "match": [
+        "\\[call-import-namespace\\]",
+        "will crash at run-time because it's an import namespace object",
+        "TypeError: (moment|dayjs|numeral|debounce|cloneDeep|express|classNames)(__default|\\d*) is not a function"
+      ],
+      "cause": "esbuild follows the ESM rule: a namespace object cannot be called. webpack allowed it.",
+      "fix": "Use a default import (`import moment from 'moment'`) with `\"esModuleInterop\": true`.",
+      "source": [
+        "https://angular.dev/tools/cli/build-system-migration"
+      ],
+      "sample": "▲ [WARNING] Calling \"moment\" will crash at run-time because it's an import namespace object, not a function [call-import-namespace]"
+    },
+    {
+      "id": "top-level-await",
+      "from": 17,
+      "to": null,
+      "stage": "build",
+      "title": "Top-level await is not available in the configured target environment",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "Top-level await is not available in the configured target environment"
+      ],
+      "cause": "Apps with zone.js cannot use top-level await, because the CLI lowers async/await. In zoneless Vitest projects it appears when zone.js is installed only through another package.",
+      "fix": "Library with top-level await (pdfjs-dist, for example): use a build of it without, or load it as an asset. Zoneless tests: remove the `polyfills` entry or set it to `[]`, and update the CLI.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/26507",
+        "https://github.com/angular/angular-cli/issues/33324",
+        "https://github.com/angular/angular-cli/issues/33435"
+      ],
+      "sample": "X [ERROR] Top-level await is not available in the configured target environment (\"chrome145.0\", \"ios17.0\")"
+    },
+    {
+      "id": "paths-not-for-libraries",
+      "from": 17,
+      "to": null,
+      "stage": "build",
+      "title": "tsconfig paths no longer redirect imports made by libraries",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "(^|/)tsconfig[^/]*\\.json$",
+          "content": "\"(crypto|stream|buffer|path|util|http|https|os|zlib|assert)\"\\s*:\\s*\\["
+        }
+      ],
+      "match": [
+        "Could not resolve \"(crypto|stream|buffer|path|util|fs|http|https|os|zlib|assert|url|vm|process)\"",
+        "Module not found: Error: Can't resolve '(crypto|stream|buffer|path|util|fs|http|https|os|zlib|assert|url|vm)'"
+      ],
+      "cause": "Browsers have no Node modules. webpack 5 (v12) dropped the automatic polyfills, and esbuild does not apply tsconfig `paths` to code in node_modules.",
+      "fix": "Prefer a browser build of the library. Otherwise install the polyfill package (for example crypto-browserify) and map it with the `browser` field of the project package.json, as the CLI team suggests.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/26901",
+        "https://github.com/angular/angular-cli/issues/27176"
+      ],
+      "sample": "X [ERROR] Could not resolve \"crypto\""
+    },
+    {
+      "id": "missing-from-compilation",
+      "from": 17,
+      "to": null,
+      "stage": "build",
+      "title": "File is missing from the TypeScript compilation",
+      "evidence": "reported",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "is missing from the TypeScript compilation"
+      ],
+      "cause": "The entry file is not in `files`/`include` of the tsconfig the target uses, the path has another casing, or the folder is a link.",
+      "fix": "Check `tsConfig` of the target, then `files`/`include` in that tsconfig, then the exact casing of the path. For linked folders try `preserveSymlinks`.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/26379"
+      ],
+      "sample": "X [ERROR] File 'src\\main.ts' is missing from the TypeScript compilation."
+    },
+    {
+      "id": "scss-url-relative",
+      "from": 17,
+      "to": null,
+      "stage": "build",
+      "title": "url() in SCSS partials does not resolve",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "Could not resolve \"\\.{1,2}/[^\"]+\\.(png|jpe?g|svg|gif|webp|woff2?|ttf|eot)\""
+      ],
+      "cause": "The esbuild pipeline resolves `url()` relative to the SCSS file that contains it, not to the file that imports it.",
+      "fix": "Correct the path from the partial, or use an absolute path to an asset (`/images/x.png`), which is left as is.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/28638"
+      ],
+      "sample": "X [ERROR] Could not resolve \"../../images/profile-bg.png\""
+    },
+    {
+      "id": "undici-firebase",
+      "from": 18,
+      "to": null,
+      "stage": "serve",
+      "title": "Class extends value undefined (Firebase / undici)",
+      "evidence": "reported",
+      "ask": true,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "^package\\.json$",
+          "content": "\"(firebase|@angular/fire)\"\\s*:",
+          "hops": [
+            18,
+            18
+          ]
+        }
+      ],
+      "match": [
+        "Class extends value undefined is not a constructor or null"
+      ],
+      "cause": "The dev server pre-bundles the Node build of a dependency (undici, through Firebase) for the browser.",
+      "fix": "Update Firebase / @angular/fire to the version for this Angular. If it stays, exclude the package with `prebundle.exclude` in the serve options. Reporters also pinned undici, which needs approval.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/28038"
+      ],
+      "sample": "TypeError: Class extends value undefined is not a constructor or null"
+    },
+    {
+      "id": "builder-angular-range",
+      "from": 9,
+      "to": null,
+      "stage": "build",
+      "title": "The builder does not support this Angular version",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "The current version of \"[^\"]+\" supports Angular versions"
+      ],
+      "cause": "The builder package stayed on the old major. Common with Nx, custom webpack/esbuild builders and workspaces that pin @angular/build themselves.",
+      "fix": "Move the named package with Angular (`npm ls <package>` shows who pins it). @angular-builders/* usually publishes some weeks after a major: if there is no version, stop and ask.",
+      "source": [
+        "https://github.com/nrwl/nx/issues/31589",
+        "https://github.com/just-jeb/angular-builders/issues/1957"
+      ],
+      "sample": "Error: The current version of \"@angular/build\" supports Angular versions ^19.0.0 || ^19.2.0-next.0,\nbut detected Angular version 20.0.3 instead."
+    },
+    {
+      "id": "custom-webpack-lag",
+      "from": 9,
+      "to": null,
+      "stage": "install",
+      "title": "A custom webpack builder has to move with Angular",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "dep": "@angular-builders/custom-webpack"
+        },
+        {
+          "dep": "ngx-build-plus"
+        },
+        {
+          "dep": "@angular-architects/module-federation"
+        }
+      ],
+      "match": [],
+      "cause": "These builders accept one Angular major and are published after it. With the old builder the build stops or fails in odd ways.",
+      "fix": "Check that deps-check.json has a version for this hop before starting, and update it where the plan puts it, before the gate.",
+      "source": [
+        "https://github.com/just-jeb/angular-builders/issues/1922",
+        "https://github.com/just-jeb/angular-builders/issues/1957"
+      ]
+    },
+    {
+      "id": "legacy-prebuilt-theme",
+      "from": 15,
+      "to": 16,
+      "stage": "update",
+      "title": "Prebuilt theme path is not moved to legacy",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "(^|/)(angular|project|workspace)\\.json$",
+          "content": "@angular/material/prebuilt-themes/(?!legacy-)",
+          "hops": [
+            15,
+            15
+          ]
+        }
+      ],
+      "match": [],
+      "cause": "The v15 migration renames TypeScript and Sass imports to `legacy-*`, but not the theme path in angular.json. Legacy components then have no styles.",
+      "fix": "While legacy components are used, set `@angular/material/prebuilt-themes/legacy-<name>.css` in angular.json. Go back to the normal name after the MDC migration.",
+      "source": [
+        "https://github.com/angular/components/issues/27037"
+      ]
+    },
+    {
+      "id": "mdc-migration-leftovers",
+      "from": 15,
+      "to": 17,
+      "stage": "build",
+      "title": "After mdc-migration: sliders, tab bars and placeholders stop working",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.html$",
+          "content": "<mat-placeholder|<mat-slider[^>]*(formControl|ngModel|\\[value\\])|mat-tab-nav-bar(?![^>]*\\[tabPanel\\])",
+          "hops": [
+            15,
+            17
+          ]
+        }
+      ],
+      "match": [
+        "'mat-placeholder' is not a known element",
+        "A mat-tab-nav-panel must be specified via \\[tabPanel\\]",
+        "No value accessor for form control[\\s\\S]{0,4000}mat-?slider"
+      ],
+      "cause": "The schematic renames classes and tags but does not finish every template. It puts an empty `<input matSliderThumb />` into mat-slider and leaves formControlName on mat-slider itself, keeps `<mat-placeholder>`, which MDC form fields do not have, and does not add the tab panel that mat-tab-nav-bar now needs. Slider and tab bar compile and fail only when the screen opens.",
+      "fix": "Move formControlName, ngModel or value from mat-slider to its input; replace mat-placeholder with mat-label; add `<mat-tab-nav-panel #tabPanel>` around the router outlet and `[tabPanel]=\"tabPanel\"` on the nav. In specs and styles replace internal classes (`.mat-button-wrapper` is `.mdc-button__label`, `.mat-select-trigger` is `.mat-mdc-select-trigger`). Go through every TODO(mdc-migration) and open each changed screen: mat-card lost its 16px padding and now stacks its children, which no test reports.",
+      "source": [
+        "https://v15.material.angular.io/guide/mdc-migration"
+      ],
+      "sample": "Error: A mat-tab-nav-panel must be specified via [tabPanel]."
+    },
+    {
+      "id": "yarn1-cache-race",
+      "from": 6,
+      "to": null,
+      "stage": "update",
+      "title": "nx migrate stops with \"Failed to fetch migrations\" and ENOENT in the Yarn cache",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "ENOENT: no such file or directory, \\w+ '[^']*[\\\\/]yarn[\\\\/]v6[\\\\/]npm-"
+      ],
+      "cause": "nx migrate runs several `yarn add` at the same time, and with Yarn 1 they write the same package into one cache folder. It happens when the cache does not hold the new versions yet. The package named in the message is not the cause.",
+      "fix": "Check that package.json is unchanged and run the same `nx migrate` again: the cache is now filled. Do not remove the package or skip its migrations.",
+      "source": [
+        "https://classic.yarnpkg.com/lang/en/docs/cli/#toc-concurrency-and-mutex"
+      ],
+      "sample": "error Error: ENOENT: no such file or directory, lstat '/usr/local/share/.cache/yarn/v6/npm-ajv-8.20.0-abc-integrity/node_modules/ajv/dist/compile/codegen'"
+    },
+    {
+      "id": "eslint7-angular-eslint-17",
+      "from": 17,
+      "to": 17,
+      "stage": "test",
+      "title": "Lint stops with Cannot find module 'eslint/use-at-your-own-risk'",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "Cannot find module 'eslint/use-at-your-own-risk'"
+      ],
+      "cause": "angular-eslint 17 accepts ESLint 7 in its peer range, but the @typescript-eslint/utils 7 inside it needs ESLint 8.56 or later. npm installs the mix without an error.",
+      "fix": "Move ESLint to ^8.57 and @typescript-eslint/* to ^7 before the hop, in their own commit. npm stops with ERESOLVE unless eslint, every @typescript-eslint package and the ESLint plugins are named in one install command. eslint-config-prettier 8 and later has no `prettier/@typescript-eslint` entry: extend only `prettier`. Do not remove the lint check to pass the gate.",
+      "source": [
+        "https://github.com/typescript-eslint/typescript-eslint/blob/v7.11.0/packages/utils/package.json",
+        "https://github.com/angular-eslint/angular-eslint/blob/v17.5.3/packages/eslint-plugin/package.json"
+      ],
+      "sample": "Error: Failed to load plugin '@angular-eslint/eslint-plugin' declared in '--config': Cannot find module 'eslint/use-at-your-own-risk'"
+    },
+    {
+      "id": "ngrx-dispatch-spy-type",
+      "from": 19,
+      "to": null,
+      "stage": "test",
+      "title": "Specs that spy on store.dispatch fail with TS2345: Action is not assignable to () => Action",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.spec\\.ts$",
+          "content": "spyOn\\([^)]*['\"]dispatch['\"]\\)",
+          "hops": [
+            19,
+            19
+          ]
+        }
+      ],
+      "match": [
+        "TS2345: Argument of type '[^\\n]*Action<[^\\n]*(is not )?assignable to parameter of type '\\(\\(\\) => Action"
+      ],
+      "cause": "NgRx 19 gave Store.dispatch a second signature that takes a function. TypeScript types a spy by the last signature, so toHaveBeenCalledWith(action()) no longer fits. The code itself still works.",
+      "fix": "Give the spy a loose type: `let dispatchSpy: jasmine.Spy` or `jest.SpyInstance`, and pass that variable to expect(). Do not remove the assertion.",
+      "source": [
+        "https://github.com/ngrx/platform/pull/4600"
+      ],
+      "sample": "error TS2345: Argument of type '{ theme: string; } & Action<\"[Settings] Change Theme\">' is not assignable to parameter of type '(() => Action<string>) & CreatorsNotAllowedCheck<() => Action<string>>'."
+    },
+    {
+      "id": "testbed-zoneless-default",
+      "from": 21,
+      "to": null,
+      "stage": "test",
+      "title": "A spec that never called detectChanges now renders its template and fails",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.spec\\.ts$",
+          "content": "TestBed\\.configureTestingModule\\((?![\\s\\S]*(provideZoneChangeDetection|detectChanges))[\\s\\S]*TestBed\\.createComponent",
+          "hops": [
+            21,
+            21
+          ]
+        }
+      ],
+      "match": [
+        "Could not find icon with iconName="
+      ],
+      "cause": "From v21 on Angular no longer schedules change detection through Zone.js by default. The migration adds provideZoneChangeDetection to the application, not to the specs, so TestBed runs without zones: it renders a component by itself after createComponent. A spec that only checked that the class exists now runs the whole template and fails on what it never set up, for example an icon that is not registered.",
+      "fix": "Best: give the spec what the template needs (icons, providers, mocks). To keep the old behavior for the upgrade, add `provideZoneChangeDetection()` to the providers of that spec, or of all specs through the test setup file.",
+      "source": [
+        "https://github.com/angular/angular/blob/main/CHANGELOG.md",
+        "https://angular.dev/guide/zoneless"
+      ],
+      "sample": "Failed: Could not find icon with iconName=bars and prefix=fas in the icon library."
+    },
+    {
+      "id": "library-removed-export",
+      "from": 9,
+      "to": null,
+      "stage": "build",
+      "title": "A library in node_modules imports a name that Angular removed",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "node_modules/(?!@angular/)[^\\n]*TS2305: Module '\"@angular/[\\w/-]+\"' has no exported member",
+        "export '\\w+' \\(imported as '\\w+'\\) was not found in '@angular/"
+      ],
+      "cause": "The library was built for an older Angular and its peer range is open (>=12), so neither the package manager nor ng update stopped it. ComponentFactoryResolver, gone in v22, is the usual one.",
+      "fix": "Update the library named in the path to a release built for this major: `npm view <library> peerDependencies time`. If there is none, replace it or stop and ask. Do not add a type stub: the code would fail when it runs.",
+      "source": [
+        "https://github.com/angular/angular/blob/main/CHANGELOG.md"
+      ],
+      "sample": "Error: node_modules/@x/elements/lib/a.directive.d.ts:1:29 - error TS2305: Module '\"@angular/core\"' has no exported member 'ComponentFactoryResolver'."
+    },
+    {
+      "id": "material-17-rolled-back",
+      "from": 17,
+      "to": 17,
+      "stage": "update",
+      "title": "Material stays on v16 although ng update @angular/material@17 succeeded",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.ts$",
+          "content": "@angular/material/legacy-",
+          "hops": [
+            17,
+            17
+          ]
+        }
+      ],
+      "match": [
+        "Cannot update to Angular Material v17 because the project is using the legacy",
+        "peer @angular/cdk@\"16\\.[\\d.]+\" from @angular/material@16"
+      ],
+      "cause": "Legacy components are deleted in Material 17. When the project still imports them, the migration writes Material ^16.2.0 back to package.json, leaves the CDK on 17 and exits with success. The next npm install then stops on the CDK peer.",
+      "fix": "Go back to the v16 tag, run `ng generate @angular/material:mdc-migration` there for all components, fix styles and tests, pass the gate, then start this hop again. The schematic can leave test harness imports from `@angular/material/legacy-*/testing` behind, and one of them is enough for the rollback: search the whole project for `legacy-` and `MatLegacy`.",
+      "source": [
+        "https://v15.material.angular.io/guide/mdc-migration"
+      ],
+      "sample": "Cannot update to Angular Material v17 because the project is using the legacy Material components"
+    },
+    {
+      "id": "mdc-migration-scope",
+      "from": 15,
+      "to": 17,
+      "stage": "update",
+      "title": "mdc-migration touches components that were not selected",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.ts$",
+          "content": "@angular/material/legacy-",
+          "hops": [
+            15,
+            17
+          ]
+        }
+      ],
+      "match": [],
+      "cause": "The schematic also renames imports of components that were not chosen, and the first 17.0 releases could not run it at all.",
+      "fix": "Run it on v15 or v16 for all components in one step, limited by folder, not by component. Review spacing and typography on screen: MDC changes both.",
+      "source": [
+        "https://github.com/angular/components/issues/26426",
+        "https://github.com/angular/components/issues/28335"
+      ]
+    },
+    {
+      "id": "budget-exceeded",
+      "from": 7,
+      "to": null,
+      "stage": "build",
+      "title": "The build works, but a file is over its size budget",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "(Error:|\\[ERROR\\])[^\\n]{0,200}exceeded maximum budget"
+      ],
+      "cause": "The new version ships more code or styles than the budget in angular.json allows. On v15 the legacy Material themes are larger than the v14 ones, and the migration adds all-legacy-component-typographies; with several themes in one stylesheet this adds up.",
+      "fix": "Compare the file sizes with the log of the last green hop to see which file grew. Remove what the migration added twice (its TODO comments say when a line can go). If the rest comes from Angular itself, show the user the old and new size and ask before raising that one budget. Do not remove budgets.",
+      "source": [
+        "https://angular.dev/tools/cli/build#configuring-size-budgets",
+        "https://v15.material.angular.io/guide/mdc-migration"
+      ],
+      "sample": "Error: styles exceeded maximum budget. Budget 380.00 kB was not met by 39.72 kB with a total of 419.72 kB."
+    },
+    {
+      "id": "sass-tilde-import",
+      "from": 15,
+      "to": null,
+      "stage": "build",
+      "title": "Sass cannot find a package imported with '~'",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.(scss|sass)$",
+          "content": "@(import|use|forward)\\s+['\"]~",
+          "hops": [
+            15,
+            15
+          ]
+        }
+      ],
+      "match": [
+        "Can't find stylesheet to import[\\s\\S]{0,200}@(import|use|forward) ['\"]~(?!@angular/material/theming)"
+      ],
+      "cause": "Angular CLI 15 removed the deprecated `~` prefix in Sass imports, and no migration rewrites them. The build and the tests stop on the first one.",
+      "fix": "Remove the `~` from every `@import`, `@use` and `@forward` (`~bootstrap/scss/grid` becomes `bootstrap/scss/grid`). It can be done before the hop, in its own commit. Leave `~` inside `url()` until the application builder.",
+      "source": [
+        "https://github.com/angular/angular-cli/blob/16.0.x/CHANGELOG.md"
+      ],
+      "sample": "SassError: Can't find stylesheet to import.\n  ╷\n7 │ @import '~bootstrap/scss/bootstrap-reboot';"
+    },
+    {
+      "id": "router-event-union",
+      "from": 16,
+      "to": null,
+      "stage": "build",
+      "title": "router.events no longer accepts a RouterEvent callback",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.ts$",
+          "content": "\\(\\s*\\w+\\s*:\\s*RouterEvent\\s*\\)",
+          "hops": [
+            16,
+            16
+          ]
+        }
+      ],
+      "match": [
+        "TS2345[^\\n]{0,300}\\bRouterEvent\\b",
+        "is not assignable to type 'RouterEvent'"
+      ],
+      "cause": "Angular 16 took RouterEvent out of the Event union, so a filter or subscribe callback on router.events that is typed with RouterEvent does not compile.",
+      "fix": "Type the parameter as `Event` from @angular/router, or drop the type. For a type guard use `(e: Event | RouterEvent): e is RouterEvent => e instanceof RouterEvent`. Do not cast to any.",
+      "source": [
+        "https://github.com/angular/angular/pull/46061",
+        "https://github.com/angular/angular/blob/16.0.x/CHANGELOG.md"
+      ],
+      "sample": "error TS2345: Argument of type 'MonoTypeOperatorFunction<RouterEvent>' is not assignable to parameter of type 'OperatorFunction<Event_2, RouterEvent>'."
+    },
+    {
+      "id": "angular-eslint-legacy-configs",
+      "from": 16,
+      "to": null,
+      "stage": "test",
+      "title": "Lint cannot load the ng-cli-compat config",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "(^|/)(\\.eslintrc(\\.\\w+)?|package\\.json)$",
+          "content": "plugin:@angular-eslint/(ng-cli-compat|base|recommended--extra)",
+          "hops": [
+            16,
+            16
+          ]
+        }
+      ],
+      "match": [
+        "Failed to load config \"plugin:@angular-eslint/(ng-cli-compat|base|recommended--extra)"
+      ],
+      "cause": "angular-eslint 16 removed the base, recommended--extra, ng-cli-compat and ng-cli-compat--formatting-add-on configs, which projects converted from TSLint still extend. Lint then stops before it checks a file.",
+      "fix": "To keep the same rules, take `dist/configs/base.json`, `ng-cli-compat.json` and `ng-cli-compat--formatting-add-on.json` from @angular-eslint/eslint-plugin 15, merge them into one file in the project without their \"extends\", and extend that file. Moving to `plugin:@angular-eslint/recommended` is a separate step: it changes which rules run, so many files fail on new ones.",
+      "source": [
+        "https://github.com/angular-eslint/angular-eslint/blob/main/CHANGELOG.md"
+      ],
+      "sample": "Failed to load config \"plugin:@angular-eslint/ng-cli-compat\" to extend from."
+    },
+    {
+      "id": "devkit-private-import",
+      "from": 16,
+      "to": null,
+      "stage": "build",
+      "title": "A webpack config imports a private file of build-angular",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.(js|cjs|mjs|ts)$",
+          "content": "['\"]@angular-devkit/build-angular/src/",
+          "hops": [
+            16,
+            22
+          ]
+        }
+      ],
+      "match": [
+        "(Cannot find module|Package subpath) '(@angular-devkit/build-angular|\\.)/src/"
+      ],
+      "cause": "Files under @angular-devkit/build-angular/src are private and move without notice. During v16, src/webpack became src/tools/webpack.",
+      "fix": "Find the file under node_modules/@angular-devkit/build-angular/src and correct the path, then read what the config does with it, because its options can change too. Tell the user that this code breaks again on the application builder.",
+      "source": [
+        "https://github.com/angular/angular-cli/tree/16.2.x/packages/angular_devkit/build_angular/src/tools/webpack/plugins"
+      ],
+      "sample": "Cannot find module '@angular-devkit/build-angular/src/webpack/plugins/javascript-optimizer-plugin'"
+    },
+    {
+      "id": "material-theming-entry",
+      "from": 17,
+      "to": null,
+      "stage": "build",
+      "title": "@import '@angular/material/theming' is gone",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.(scss|sass)$",
+          "content": "@angular/material/theming",
+          "hops": [
+            12,
+            17
+          ]
+        }
+      ],
+      "match": [
+        "Can't find stylesheet to import[\\s\\S]{0,200}@angular/material/theming",
+        "@angular/material/theming['\"]?.{0,80}(not found|not exported|Can't resolve)"
+      ],
+      "cause": "The old theming file was deprecated in v12 and deleted in v17.",
+      "fix": "The Material v12 update rewrites most files. Convert the ones it missed by hand before v17: `@use \"@angular/material\" as mat;` at the top, then `mat.define-light-theme(...)`, `@include mat.core()` and so on.",
+      "source": [
+        "https://github.com/angular/components/issues/28204"
+      ],
+      "sample": "Error: Can't find stylesheet to import.\n  1 | @import '~@angular/material/theming';"
+    },
+    {
+      "id": "openssl-node17",
+      "from": 8,
+      "to": 13,
+      "stage": "build",
+      "title": "ERR_OSSL_EVP_UNSUPPORTED",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "ERR_OSSL_EVP_UNSUPPORTED",
+        "digital envelope routines::unsupported"
+      ],
+      "cause": "webpack 4 and early webpack 5 use an MD4 hash that OpenSSL 3 (Node 17+) refuses.",
+      "fix": "Run the hop with a Node version from its own range (`--project-node`). Do not use `--openssl-legacy-provider`: it hides that Node is out of range.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/21980"
+      ],
+      "sample": "code: 'ERR_OSSL_EVP_UNSUPPORTED'"
+    },
+    {
+      "id": "job-name-missing",
+      "from": 8,
+      "to": 10,
+      "stage": "update",
+      "title": "Job name \"..getProjectMetadata\" does not exist",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "Job name \"\\.\\.getProjectMetadata\" does not exist"
+      ],
+      "cause": "@angular/cli and @angular-devkit/build-angular come from different releases.",
+      "fix": "Align them: CLI 8.3.x with build-angular 0.803.x, CLI 9.1.x with 0.901.x, then reinstall.",
+      "source": [
+        "https://github.com/angular/angular-cli/issues/16902"
+      ],
+      "sample": "[error] Error: Job name \"..getProjectMetadata\" does not exist."
+    },
+    {
+      "id": "ngcc-failure",
+      "from": 9,
+      "to": 15,
+      "stage": "build",
+      "title": "ngcc cannot process a package",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "\\bngcc\\b.{0,200}(failed|unable|Error|not been compiled)",
+        "This likely means that the library \\(.+\\) which declares",
+        "not compatible with Angular Ivy"
+      ],
+      "cause": "A View Engine library that ngcc cannot convert: minified bundles, missing metadata, or a half-finished ngcc run.",
+      "fix": "Delete only that package folder and reinstall, so ngcc starts clean. If it still fails, move to an Ivy version of the library. It must be solved before v16, where ngcc is gone.",
+      "source": [
+        "https://github.com/angular/angular/issues/35255",
+        "https://github.com/angular/angular/issues/35709",
+        "https://github.com/angular/angular/issues/36796"
+      ],
+      "sample": "This likely means that the library (ngx-foo) which declares FooModule has not been processed correctly by ngcc"
+    },
+    {
+      "id": "view-engine-library",
+      "from": 16,
+      "to": null,
+      "stage": "build",
+      "title": "A library still ships View Engine code",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "does not appear to be an NgModule( class|, Component)"
+      ],
+      "cause": "Angular 16 removed ngcc, so a library built for View Engine no longer works, even when its open peer range (\">=10\") allows the new version. *.metadata.json files in the package folder give it away. Modules stop the build; services fail only when they are used.",
+      "fix": "Go back to the last green tag and update the library first, to a release that asks for Angular 13 or later (deps-check.mjs picks it). If there is none, replace the library before this hop.",
+      "source": [
+        "https://github.com/angular/angular/blob/16.0.x/CHANGELOG.md"
+      ],
+      "sample": "error NG6002: 'TranslateModule' does not appear to be an NgModule class."
+    },
+    {
+      "id": "mixed-angular-packages",
+      "from": 9,
+      "to": null,
+      "stage": "build",
+      "title": "Private Angular symbols are not exported",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "has no exported member '?ɵɵ\\w+",
+        "'?ɵɵ?\\w+'? (is not exported by|was not found in) '?@angular/core",
+        "No matching export in .*@angular[\\\\/]core.* for import \"ɵ"
+      ],
+      "cause": "Two versions of @angular/* are installed, or a library was built with a newer Angular than the app has.",
+      "fix": "`npm ls @angular/core` must show one version. Align every @angular/* package; for a library take the version for this hop, not the newest.",
+      "source": [
+        "https://github.com/angular/angular/issues/35291"
+      ],
+      "sample": "error TS2694: Namespace '\"node_modules/@angular/core/core\"' has no exported member 'ɵɵFactoryDef'."
+    },
+    {
+      "id": "ssr-resolve-parameters",
+      "from": 9,
+      "to": 12,
+      "stage": "serve",
+      "title": "Can't resolve all parameters for ApplicationModule",
+      "evidence": "reported",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "Can't resolve all parameters for ApplicationModule"
+      ],
+      "cause": "The server bundle mixes Ivy and View Engine code, or loses decorator metadata, after the v9 update.",
+      "fix": "Update @nguniversal/* to the same major, compile the server tsconfig with the same `enableIvy` as the app, and import `@angular/core` once.",
+      "source": [
+        "https://github.com/angular/angular/issues/35924"
+      ],
+      "sample": "Error: Can't resolve all parameters for ApplicationModule: (?)."
+    },
+    {
+      "id": "flags-of-undefined",
+      "from": 10,
+      "to": 12,
+      "stage": "build",
+      "title": "Cannot read property 'flags' of undefined",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "Cannot read propert(y 'flags' of undefined|ies of undefined \\(reading 'flags'\\))"
+      ],
+      "cause": "A build plugin compiled for the previous Angular, in the reported case @angular-builders/custom-webpack.",
+      "fix": "Move the custom builder and its plugins to the major of this hop.",
+      "source": [
+        "https://github.com/angular/angular/issues/37731"
+      ],
+      "sample": "ERROR in Cannot read property 'flags' of undefined"
+    },
+    {
+      "id": "build-hang-9-1",
+      "from": 9,
+      "to": 9,
+      "stage": "build",
+      "title": "The v9.1 build hangs at 0% compiling",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": "@angular/compiler-cli 9.1.10",
+      "scan": [],
+      "match": [
+        "0% compiling\\s*$"
+      ],
+      "cause": "Slow tsconfig parsing in ngcc in early 9.1 releases.",
+      "fix": "Use Angular 9.1.10 or later.",
+      "source": [
+        "https://github.com/angular/angular/issues/36272"
+      ],
+      "sample": "0% compiling"
+    },
+    {
+      "id": "ivy-ngcontrol-setter",
+      "from": 9,
+      "to": 9,
+      "stage": "runtime",
+      "title": "ngControl.control is undefined inside an input setter",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.ts$",
+          "content": "NgControl\\b[\\s\\S]*@Input\\(\\)\\s+set\\s|@Input\\(\\)\\s+set\\s[\\s\\S]*NgControl\\b"
+        }
+      ],
+      "match": [
+        "Cannot (read|set) propert(y|ies) .{0,40}\\b(control|disable|enable)\\b"
+      ],
+      "cause": "Ivy sets inputs before the form directive has created its control.",
+      "fix": "Do the work in ngOnChanges or ngOnInit of the directive instead of the setter.",
+      "source": [
+        "https://github.com/angular/angular/issues/35330"
+      ],
+      "sample": "TypeError: Cannot read property 'disable' of undefined"
+    },
+    {
+      "id": "ivy-content-children",
+      "from": 9,
+      "to": 9,
+      "stage": "runtime",
+      "title": "@ContentChildren finds fewer elements under Ivy",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.ts$",
+          "content": "@ContentChildren\\(\\s*[\\w'\"]+\\s*\\)"
+        }
+      ],
+      "match": [],
+      "cause": "Ivy matches direct children only, unless `descendants` is set.",
+      "fix": "Check each query whose content is wrapped in another element. Add `{ descendants: true }` where the nested items are wanted.",
+      "source": [
+        "https://github.com/angular/angular/issues/35199"
+      ]
+    },
+    {
+      "id": "nx-angular-not-bumped",
+      "from": 15,
+      "to": null,
+      "stage": "update",
+      "title": "nx migrate does not move Angular",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "^nx\\.json$"
+        }
+      ],
+      "match": [],
+      "cause": "nx migrate updates Angular only when the installed Angular is the one the current Nx version manages. After an earlier skip, or Nx updated alone, no Angular update is planned.",
+      "fix": "After nx migrate look for @angular/core in package.json and migrations.json. If it is missing, plan again with `--from=\"nx@<version that shipped your current Angular>\"`, and take the Nx version from the matrix row of the hop.",
+      "source": [
+        "https://github.com/nrwl/nx/issues/31569",
+        "https://github.com/nrwl/nx/issues/33072"
+      ]
+    },
+    {
+      "id": "jest-setup-twice",
+      "from": 20,
+      "to": null,
+      "stage": "test",
+      "title": "NG0400: the Jest setup creates the test platform twice",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "(^|/)(test-setup|setup-jest)[^/]*\\.ts$",
+          "content": "initTestEnvironment\\(",
+          "hops": [
+            21,
+            22
+          ]
+        }
+      ],
+      "match": [
+        "NG0400: A platform with a different configuration has been created"
+      ],
+      "cause": "jest-preset-angular 15 and later set the test environment up in setupZoneTestEnv(). The Nx migration update-jest-preset-angular-setup adds that call but leaves an older getTestBed().initTestEnvironment(...) below it, often the one the Angular 13 migration wrote to keep destroyAfterEach: false.",
+      "fix": "Remove the resetTestEnvironment() and initTestEnvironment() calls with their imports, and pass their options on: `setupZoneTestEnv({ teardown: { destroyAfterEach: false } })`.",
+      "source": [
+        "https://github.com/nrwl/nx/blob/22.3.0/packages/angular/migrations.json",
+        "https://github.com/thymikee/jest-preset-angular/blob/main/CHANGELOG.md"
+      ],
+      "sample": "NG0400: A platform with a different configuration has been created. Please destroy it first."
+    },
+    {
+      "id": "isolated-modules-decorators",
+      "from": 18,
+      "to": null,
+      "stage": "test",
+      "title": "TS1272: a type in a decorated constructor needs import type",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "TS1272",
+        "ReferenceError: \\w+ is not defined[\\s\\S]{0,900}\\.ctorParameters"
+      ],
+      "cause": "With isolatedModules and emitDecoratorMetadata together, an interface used as the type of a constructor parameter has to be imported as a type. The Nx 22.3 migration set-isolated-modules turns isolatedModules on in every tsconfig.spec.json.",
+      "fix": "With Jest, take isolatedModules out of the tsconfig.spec.json files again, or delete set-isolated-modules from migrations.json before running it. Do not follow the message with `import type`: tsc is then happy, but jest-preset-angular still emits the type for the constructor and the tests fail with \"AppConfig is not defined\". Without Jest, `import type` for interfaces is right; an injected class has to stay a normal import.",
+      "source": [
+        "https://github.com/nrwl/nx/blob/22.3.0/packages/angular/migrations.json",
+        "https://www.typescriptlang.org/tsconfig/#isolatedModules"
+      ],
+      "sample": "error TS1272: A type referenced in a decorated signature must be imported with 'import type' or a namespace import when 'isolatedModules' and 'emitDecoratorMetadata' are enabled."
+    },
+    {
+      "id": "nx-incomplete-release",
+      "from": 16,
+      "to": null,
+      "stage": "install",
+      "title": "An Nx release needs @nrwl packages that were never published",
+      "evidence": "reproduced",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "Couldn't find any versions for \"@nrwl/",
+        "No matching version found for @nrwl/"
+      ],
+      "cause": "Nx 19.8.15 was published without its @nrwl/* companions (they stop at 19.8.14), so no package manager can install it.",
+      "fix": "Undo the package.json and migrations.json changes and run nx migrate again with the patch before it (19.8.14). deps-check.mjs tests the release and picks one that installs.",
+      "source": [
+        "https://www.npmjs.com/package/@nrwl/js?activeTab=versions",
+        "https://www.npmjs.com/package/@nx/js/v/19.8.15?activeTab=dependencies"
+      ],
+      "sample": "error Couldn't find any versions for \"@nrwl/js\" that matches \"19.8.15\""
+    },
+    {
+      "id": "nx-old-migrate",
+      "from": 9,
+      "to": 14,
+      "stage": "update",
+      "title": "nx migrate fails on old Nx versions",
+      "evidence": "reported",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "at taoPath \\(",
+        "Command failed: npm install[\\s\\S]{0,300}@nrwl"
+      ],
+      "cause": "Old Nx installs a temporary copy of the target version to run the migration, and that install fails under a new Node or npm.",
+      "fix": "Use the Node version of the hop and move one Nx major at a time. Reporters set `NX_MIGRATE_USE_LOCAL=true` to use the installed Nx. Old @nrwl/angular does not run the Material migrations: check them by hand.",
+      "source": [
+        "https://github.com/nrwl/nx/issues/26150",
+        "https://github.com/nrwl/nx/issues/26876"
+      ],
+      "sample": "    at taoPath (node_modules\\@nrwl\\workspace\\src\\command-line\\nx-commands.js:303:21)"
+    },
+    {
+      "id": "nx-core-not-found",
+      "from": 20,
+      "to": null,
+      "stage": "update",
+      "title": "Nx migration: Cannot find module '@angular/core'",
+      "evidence": "reported",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [],
+      "match": [
+        "Cannot find module '@angular/core'\\s*(\\n|$)"
+      ],
+      "cause": "The migration runs before the new packages are installed, or pnpm does not expose @angular/core to the runner.",
+      "fix": "Install after nx migrate and before --run-migrations. If it stays, run the Angular migration by its name from the project root and log it.",
+      "source": [
+        "https://github.com/nrwl/nx/issues/32734"
+      ],
+      "sample": "Cannot find module '@angular/core'\nRequire stack:"
+    },
+    {
+      "id": "control-flow-trackby",
+      "from": 17,
+      "to": null,
+      "stage": "modernize",
+      "title": "Control flow migration loses trackBy",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": "not fixed on 2026-12-27",
+      "scan": [
+        {
+          "file": "\\.(html|ts)$",
+          "content": "\\*ngFor=\"[^\"]*trackBy\\s+\\w|\\*ngFor=\"[^\"]*trackBy\\s*:\\s*\\w+\\s+(let|index|first|last)\\b",
+          "stage": "modernize"
+        }
+      ],
+      "match": [],
+      "cause": "The migration reads `trackBy:` only with the colon, and needs a `;` before the next clause. Without the colon the track function is dropped without a message; without the `;` the output does not compile.",
+      "fix": "Before the schematic write every one as `trackBy: fn;`. Afterwards compare the number of trackBy uses with the `track` expressions.",
+      "source": [
+        "https://github.com/angular/angular/issues/72731",
+        "https://github.com/angular/angular/issues/62249"
+      ]
+    },
+    {
+      "id": "control-flow-i18n",
+      "from": 17,
+      "to": null,
+      "stage": "modernize",
+      "title": "Control flow migration drops i18n on ng-template",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": null,
+      "scan": [
+        {
+          "file": "\\.html$",
+          "content": "<ng-template[^>]*\\bi18n\\b[^>]*>",
+          "stage": "modernize"
+        }
+      ],
+      "match": [],
+      "cause": "An `i18n` attribute on an ng-template or ng-container that becomes a block has no element to live on.",
+      "fix": "Move the i18n attribute to an element or an inner ng-container before the schematic, and extract messages again to compare the ids.",
+      "source": [
+        "https://github.com/angular/angular/issues/53289",
+        "https://github.com/angular/angular/issues/52517"
+      ]
+    },
+    {
+      "id": "common-to-standalone-default",
+      "from": 19,
+      "to": null,
+      "stage": "modernize",
+      "title": "common-to-standalone misses ngSwitchDefault",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": "not fixed on 2026-12-27",
+      "scan": [
+        {
+          "file": "\\.(html|ts)$",
+          "content": "\\bngSwitchDefault\\s+[\\w\\[(*#]|\\bngSwitchDefault\\s*/>",
+          "stage": "modernize"
+        }
+      ],
+      "match": [],
+      "cause": "It sees `ngSwitchDefault` only when it is the last attribute, so `NgSwitchDefault` is not imported and the default case never shows.",
+      "fix": "Run the control flow migration first, or add `NgSwitchDefault` to the imports by hand.",
+      "source": [
+        "https://github.com/angular/angular/issues/72732"
+      ]
+    },
+    {
+      "id": "standalone-prune",
+      "from": 15,
+      "to": null,
+      "stage": "modernize",
+      "title": "prune-ng-modules removes modules that are still needed",
+      "evidence": "maintainer",
+      "ask": false,
+      "fixedIn": "@angular/core 22.0.6 (transitive case)",
+      "scan": [
+        {
+          "file": "\\.ts$",
+          "content": "@NgModule\\(\\s*\\{(?=[\\s\\S]*?imports)(?=[\\s\\S]*?exports)",
+          "stage": "modernize"
+        }
+      ],
+      "match": [],
+      "cause": "Modules that only re-export others may be removed while components still get them indirectly.",
+      "fix": "Commit before the prune step, build after it, and restore the modules the build misses.",
+      "source": [
+        "https://github.com/angular/angular/issues/62865",
+        "https://github.com/angular/angular/issues/51420"
+      ]
+    }
+  ]
+}

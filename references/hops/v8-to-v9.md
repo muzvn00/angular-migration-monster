@@ -132,6 +132,8 @@ Work through the generated checklist first (`coverage.mjs --hop 9`). These are t
 
 ## Common failures and fixes
 
+Failures reported by other projects, checked against this one: `node <skill>/scripts/diagnose.mjs --scan --hop 9`.
+
 | Symptom | Cause | Fix |
 |---|---|---|
 | `ngcc` error for a package | Package is not compatible with Ivy | Update it, find an alternative, or ask the user; do not patch node_modules |

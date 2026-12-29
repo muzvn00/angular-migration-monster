@@ -4,6 +4,7 @@ General failures that are not tied to one hop. For hop-specific errors, read the
 
 ## Contents
 
+- Known failures first
 - The fix loop
 - Install and peer dependencies
 - ng update failures
@@ -14,6 +15,24 @@ General failures that are not tied to one hop. For hop-specific errors, read the
 - SSR failures
 - Environment
 - Sources
+
+## Known failures first
+
+`data/known-issues.json` holds failures that real projects reported, with cause, fix, the hops they appear on and the source. Use it through the script:
+
+```
+node <skill>/scripts/diagnose.mjs                       # logs of the checks that failed in the last gate
+node <skill>/scripts/diagnose.mjs --log update.log      # output of a failed ng update, nx migrate or install
+node <skill>/scripts/diagnose.mjs --scan --hop 22       # before a hop: conditions in this project that lead to a known failure
+node <skill>/scripts/diagnose.mjs --scan --modernize    # before the Phase 4 schematics
+node <skill>/scripts/diagnose.mjs --search "tsconfig"   # search the list
+```
+
+- A match is a lead. Confirm the cause in this project before changing anything.
+- "ask the user before applying this fix" means golden rule 6 or 9 applies.
+- "reported by users only" means nobody from the project confirmed the cause.
+- "fixed in" is the first choice: a newer patch of the same major beats a workaround.
+- No match: search the issue tracker of the package named in the error for the exact message and the target major, and prefer answers from its maintainers. Log the link.
 
 ## The fix loop
 
@@ -29,7 +48,7 @@ Do not "fix" by loosening rules (golden rule 6). If the only fix you can find is
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `ERESOLVE unable to resolve dependency tree` (npm 7+) | A package's peer range does not allow the new Angular | `deps-check.json`: update that package in the same command, or stop and ask |
+| `ERESOLVE unable to resolve dependency tree` (npm 7+) | A package's peer range does not allow the new Angular | `deps-check.json`: update that package where the plan puts it, or stop and ask |
 | Frozen install fails after `ng update` | Lockfile not updated with the package manager in use | Run the normal install once, commit the lockfile, then the frozen install |
 | Two lockfiles | Mixed package managers | Use the one `detect.mjs` picked; ask before deleting the other |
 | `postinstall` fails | Old tools (`ngcc`, `husky` v4, native modules) | Remove `ngcc` from v16 on; update other tools; ask before removing hooks |
@@ -40,7 +59,7 @@ Do not "fix" by loosening rules (golden rule 6). If the only fix you can find is
 | Symptom | Fix |
 |---|---|
 | `Repository is not clean` | Commit or stash first; never `--allow-dirty` |
-| `Package "x" has an incompatible peer dependency` | See peer dependencies above |
+| `Package "x" has an incompatible peer dependency` | Put `x` in the same `ng update` command, at the version for this hop. See "Peer dependency errors during update" in `execution.md` |
 | `Migration failed` with a stack trace | Run again with `--verbose`; read the migration source in `node_modules/<pkg>/schematics`; fix the input file if it cannot be parsed; re-run with `--migrate-only --name <migration>` |
 | The CLI version in use is old | Make sure the command runs through the project (`npx --no-install`, `pnpm exec`); a global CLI is ignored when a local one exists |
 | Update to a major that does not exist yet for a package | Wait or stop and ask; do not use `--next` |
@@ -66,9 +85,10 @@ Do not "fix" by loosening rules (golden rule 6). If the only fix you can find is
 ## Test failures
 
 - Compare with `baseline.json`: is it new?
+- A test that fails only sometimes is not proof of an old flaky test, and a second run that passes is not a fix. Jasmine runs in random order: put the suspected specs in a fixed order (`random: false`, or the same `seed`) and run them on the previous green tag and on this hop. Fails only on this hop: the upgrade caused it. Fails on both: old, show it to the user.
 - Timing changes are common across hops (change detection rounds, effects, `fakeAsync` flush, router microtasks). Fix the test by waiting for stability (`await fixture.whenStable()`), not by adding sleeps or skipping.
 - Karma cannot start Chrome in CI or containers: use `ChromeHeadless` (a custom launcher with `--no-sandbox` only inside containers, with approval).
-- Jest: `jest-preset-angular` must match the Angular major.
+- Jest: `jest-preset-angular` must accept the Angular major; its majors do not follow Angular's (see `ecosystem/testing.md`).
 
 ## SSR failures
 

@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  parseArgs, printHelpAndExit, fail, readJson, readText, exists, findProjectRoot, git, loadState, SKILL_ROOT, nowIso, appendLog,
+  parseArgs, printHelpAndExit, fail, readJson, readText, exists, findProjectRoot, git, loadState, SKILL_ROOT, nowIso, appendLog, declaredDeps,
 } from './lib/common.mjs';
 import { summarize } from './lib/checklist.mjs';
 
@@ -19,8 +19,8 @@ const state = loadState(root);
 if (!state) fail('No .migration/state.json.');
 const profile = readJson(path.join(root, '.migration', 'profile.json'), {});
 const baseline = readJson(path.join(root, '.migration', 'baseline.json'), {});
-const rootPkg = readJson(path.join(root, 'package.json'), {});
-const pv = (n) => readJson(path.join(root, 'node_modules', ...n.split('/'), 'package.json'), {}).version || rootPkg.dependencies?.[n] || rootPkg.devDependencies?.[n] || null;
+const deps = declaredDeps(root);
+const pv = (n) => readJson(path.join(root, 'node_modules', ...n.split('/'), 'package.json'), {}).version || deps[n] || null;
 
 const L = [];
 L.push(`Generated ${nowIso()} by report.mjs.`);

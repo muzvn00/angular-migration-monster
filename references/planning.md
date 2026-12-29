@@ -50,14 +50,14 @@ One hop per major: v2→v4 (there is no v3), then v4→v5 and so on up to the ta
 
 ## Order inside a hop
 
-1. Node/TypeScript switch if needed (approval).
-2. `ng update @angular/core@N @angular/cli@N --create-commits` (or `nx migrate`).
-3. `ng update @angular/material@N` (CDK comes with it).
-4. NgRx (`ng update @ngrx/store@N` once that major is published), angular-eslint, other packages with schematics.
-5. Remaining third-party packages from `deps-check.json`, smallest change first.
+1. Known problems of this hop (`diagnose.mjs --scan --hop N`), then the Node/TypeScript switch if needed (approval).
+2. Packages with a version that accepts both majors (`move: before`), each in its own commit, while the app is still on the old, green major.
+3. `ng update @angular/core@N @angular/cli@N <packages with move: with> --create-commits` (or `nx migrate`). These have a strict peer on the CLI or a builder, or are angular-eslint.
+4. `ng update @angular/material@N <packages with move: material>` (the CDK comes with it). These have a strict peer on Material or the CDK.
+5. NgRx (`ng update @ngrx/store@N` once that major is published) and the other packages with `move: after`, one family per commit.
 6. Manual items from the hop file, then the gate, then coverage.
 
-Reason: core migrations assume the old versions of the other packages. Updating them first breaks the migrations' assumptions.
+Reason: `ng update` checks peer ranges and stops on strict ones, so the order comes from the packages, not from taste (`execution.md`, "Peer dependency errors during update"). Packages that can wait do, because core migrations assume the old versions of the others.
 
 ## Node and TypeScript switches
 

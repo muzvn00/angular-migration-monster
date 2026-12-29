@@ -7,7 +7,7 @@ import {
   parseArgs, printHelpAndExit, fail, readJson, writeJson, exists, findProjectRoot, git, gitStatus, projectChanges,
   saveState, appendLog, nowIso, migrationDir,
 } from './lib/common.mjs';
-import { loadGateConfig, runChecks } from './lib/gates.mjs';
+import { loadGateConfig, runChecks, peerMismatches } from './lib/gates.mjs';
 
 const HELP = `
 Usage: node <skill>/scripts/baseline.mjs [--root <dir>] [--force] [--only build,test] [--project-node <dir>]
@@ -34,6 +34,14 @@ if (st.isRepo && dirty.length) fail(`Working tree is dirty (${dirty.length} file
 const cfg = loadGateConfig(root);
 const only = args.only ? String(args.only).split(',') : null;
 const out = await runChecks(root, profile, cfg, { label: 'baseline', logDir: path.join(root, '.migration', 'logs'), onlyChecks: only });
+const install = out.results.find((r) => r.check === 'install');
+if (install && install.status !== 'pass') {
+  fail(`The untouched project does not install, so nothing else could be checked and no baseline was written.
+Log: ${install.log}
+Usual causes: the wrong Node.js version (switch, or --project-node <dir>), a lockfile that does not match package.json, a private
+registry without access, a postinstall script. If the project really installs another way, set it in .migration/gate.config.json:
+{ "commands": { "install": ["npm", "install"] } }. Changing the project itself needs the user's OK and its own commit.`);
+}
 const commit = st.isRepo ? git(root, ['rev-parse', 'HEAD']).stdout.trim() : null;
 const preExisting = out.results.filter((r) => r.status !== 'pass' && r.status !== 'skip').map((r) => ({ check: r.check, project: r.project, status: r.status, log: r.log }));
 
@@ -42,6 +50,7 @@ const baseline = {
   angular: profile.angular.core?.installed || profile.angular.core?.declared || null,
   config: cfg, ...out, preExisting,
 };
+baseline.peerMismatches = peerMismatches(root);
 writeJson(file, baseline);
 saveState(root, { baselineAt: baseline.generatedAt, baselineCommit: commit, phase: 'baseline-done' });
 appendLog(root, `baseline at ${commit?.slice(0, 8) || 'n/a'}: ${out.results.map((r) => `${r.check}${r.project !== '*' ? `(${r.project})` : ''}=${r.status}`).join(', ')}; tests ${out.testCounts.passed}/${out.testCounts.total}; pre-existing failures: ${preExisting.length}`);

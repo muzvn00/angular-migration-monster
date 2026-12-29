@@ -34,8 +34,9 @@ Steps, on v15 or v16, after the hop is green:
 1. `rg "@angular/material/legacy-" -l` to list files.
 2. `<prefix> ng generate @angular/material:mdc-migration` and choose components or a directory. Do it in groups (for example forms, then tables, then dialogs), one commit per group.
 3. Fix the TODO comments the schematic leaves, theme mixins and tests (DOM structure and CSS classes changed; harnesses keep working).
-4. Visual review with the user for each group.
-5. The v16→v17 hop starts only when the search in step 1 returns nothing.
+4. Correct the layout by hand. The old `mat-card` was a block with 16px padding; the new one is a flex column without padding, so content touches the edge and items that sat side by side stack. Put the content in `mat-card-content`, or set padding and direction in the component's own style. Tests do not notice this.
+5. Visual review with the user for each group.
+6. The v16→v17 hop starts only when the search in step 1 returns nothing.
 
 ## Theming
 
@@ -44,7 +45,7 @@ Steps, on v15 or v16, after the hop is green:
 
 ## Visual checks
 
-Material updates change pixels even when tests pass. For every hop with Material: open the main screens, compare with screenshots taken in the baseline (if the user has visual tests, run them; if not, list the screens in the report as "a human must check").
+Material updates change pixels even when tests pass. For every hop with Material: open the main screens, compare with screenshots taken in the baseline (if the user has visual tests, run them; if not, list the screens in the report as "a human must check"). Serve the production build under its real base path, and read the browser console on each screen: a failed request or a template error can hide behind a green gate.
 
 ## flex-layout
 

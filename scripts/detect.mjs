@@ -7,7 +7,7 @@ import path from 'node:path';
 import {
   parseArgs, printHelpAndExit, readJson, readJsonLoose, readText, writeJson, exists, walk, rel,
   findProjectRoot, detectPackageManager, minVersionOf, majorOf, satisfies, loadData, gitStatus, run,
-  migrationDir, saveState, appendLog, nowIso,
+  migrationDir, saveState, appendLog, nowIso, declaredDeps,
 } from './lib/common.mjs';
 
 const HELP = `
@@ -26,7 +26,7 @@ if (!exists(path.join(root, 'package.json'))) { console.error(`No package.json i
 
 const versions = loadData('versions.json');
 const pkg = readJson(path.join(root, 'package.json'), {});
-const deps = { ...(pkg.peerDependencies || {}), ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
+const deps = declaredDeps(root, ['peerDependencies', 'dependencies', 'devDependencies']);
 const allDepNames = Object.keys(deps);
 
 function installed(name) {
@@ -143,8 +143,10 @@ const libraries = projects.filter((p) => p.type === 'library' || Object.values(p
 const ngPackageFiles = walk(root, ['.json'], { limit: maxFiles }).filter((f) => path.basename(f) === 'ng-package.json').map((f) => rel(root, f));
 const publishableLibs = ngPackageFiles.map((f) => {
   const pj = readJson(path.join(root, path.dirname(f), 'package.json'), {});
-  return { ngPackage: f, name: pj.name || null, version: pj.version || null, peerDependencies: pj.peerDependencies || {}, private: !!pj.private };
-});
+  // A secondary entry point (`lib/testing/ng-package.json`) has no package name of its own.
+  if (!pj.name) return null;
+  return { ngPackage: f, name: pj.name, version: pj.version || null, peerDependencies: pj.peerDependencies || {}, private: !!pj.private };
+}).filter(Boolean);
 
 let workspaceType = 'unknown';
 if (nxJson) workspaceType = 'nx';

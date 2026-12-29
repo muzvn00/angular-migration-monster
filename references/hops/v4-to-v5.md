@@ -96,6 +96,8 @@ Work through the generated checklist first (`coverage.mjs --hop 5`). These are t
 
 ## Common failures and fixes
 
+Failures reported by other projects, checked against this one: `node <skill>/scripts/diagnose.mjs --scan --hop 5`.
+
 | Symptom | Cause | Fix |
 |---|---|---|
 | Unit tests fail on formatted dates or numbers | CLDR-based pipes | Update the expected strings after checking with the user that the new format is acceptable, or register the right locale data |

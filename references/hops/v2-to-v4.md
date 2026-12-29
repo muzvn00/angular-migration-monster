@@ -100,6 +100,8 @@ Work through the generated checklist first (`coverage.mjs --hop 4`). These are t
 
 ## Common failures and fixes
 
+Failures reported by other projects, checked against this one: `node <skill>/scripts/diagnose.mjs --scan --hop 4`.
+
 | Symptom | Cause | Fix |
 |---|---|---|
 | Runtime error about a synthetic property such as `@fade` | `BrowserAnimationsModule` not imported | Import it in the root module |
