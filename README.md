@@ -8,6 +8,8 @@
 
 An agent skill for AngularJS 1.x and Angular 2+ projects, using official tools, with a check after every step.
 
+Works with **Claude Code**, **Codex**, **Cursor**, **GitHub Copilot**, **VS Code**, **Gemini CLI**, **OpenCode** and **Devin / Windsurf**.
+
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [Install](#install) · [What you get](#what-you-get) · [Known failures](#known-failures) · [Tested on](#tested-on-real-projects) · [Safety](#safety) · [Limits](#limits)
