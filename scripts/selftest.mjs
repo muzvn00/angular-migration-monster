@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { satisfies, minVersionOf, hopPath, readJson, writeJson, SKILL_ROOT, run } from './lib/common.mjs';
+import { satisfies, minVersionOf, hopPath, readJson, writeJson, SKILL_ROOT, run, walk } from './lib/common.mjs';
 import { parseFailures, newFailures, parseTestCounts, analyseSsrHtml, planChecks, retryHeapMb, peerMismatches, loadGateConfig, runChecks, scanDiff } from './lib/gates.mjs';
 import { cliFindsRunner, patchedPackages, isViewEngineOnly } from './lib/common.mjs';
 import { planMoves, commandNames, pickNx, missingFromRelease } from './lib/peers.mjs';
@@ -27,6 +27,27 @@ ok(satisfies('22.0.0', '22.x.x') && !satisfies('21.9.0', '22.x'), 'x ranges');
 ok(!satisfies('22.0.0-next.1', '^22.0.0'), 'prerelease excluded');
 ok(minVersionOf('~15.2.0') === '15.2.0' && minVersionOf('^16') === '16.0.0', 'minVersionOf');
 ok(hopPath(2, 5).map((h) => h.id).join() === 'v2-to-v4,v4-to-v5', 'no Angular 3');
+
+// the entry file follows the Agent Skills specification (agentskills.io), which every supported agent reads
+{
+  const head = fs.readFileSync(path.join(SKILL_ROOT, 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n/)?.[1] || '';
+  const field = Object.fromEntries(head.split('\n').map((l) => [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1).trim()]));
+  ok(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(field.name) && field.name.length <= 64, 'skill name is valid for every agent');
+  ok(field.description?.length > 0 && field.description.length <= 1024 && field.compatibility?.length <= 500, 'skill description and compatibility are within the limits');
+  ok(Object.keys(field).every((k) => ['name', 'description', 'license', 'compatibility', 'metadata'].includes(k)), 'no field that only one agent knows');
+  ok([field.description, field.compatibility].every((v) => !/: | #/.test(v)), 'plain YAML values need no quotes');
+}
+
+// a skill installed inside the project is not part of the project
+{
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'amm-walk-'));
+  for (const f of ['src/a.ts', '.agents/skills/s/SKILL.md', '.agents/skills/s/evals/b.ts', 'tools/c.ts']) {
+    fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true });
+    fs.writeFileSync(path.join(d, f), '');
+  }
+  ok(walk(d, ['.ts']).map((f) => path.basename(f)).sort().join() === 'a.ts,c.ts', 'sample apps of an installed skill are not scanned');
+  fs.rmSync(d, { recursive: true, force: true });
+}
 
 // parsers
 ok(parseTestCounts('Chrome: Executed 42 of 44 (1 FAILED) (skipped 2)')?.passed === 41, 'karma counts');
