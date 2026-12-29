@@ -121,6 +121,8 @@ Work through the generated checklist first (`coverage.mjs --hop 8`). These are t
 
 ## Common failures and fixes
 
+Failures reported by other projects, checked against this one: `node <skill>/scripts/diagnose.mjs --scan --hop 8`.
+
 | Symptom | Cause | Fix |
 |---|---|---|
 | `Cannot read property of undefined` in `ngOnInit` for a `@ViewChild` | Query should be `static: true` | Change the flag; add a test |

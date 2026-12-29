@@ -33,13 +33,16 @@ Protractor is end-of-life, and the CLI removed its builder in 19.0.0. Before the
 
 ## Jest
 
-- `jest-preset-angular` (or `@nx/jest` in Nx) must match the Angular major; update it in the same hop, after core.
+- `jest-preset-angular` (or `@nx/jest` in Nx) accepts a range of Angular majors, and its own major does not follow Angular's: 14.6 takes 15 to 20, 15 takes 18 to 20, 16.2 takes 19 to 22, 17 takes 20 to 22. `deps-check.mjs` picks a version that accepts both sides of the hop, so update it before core. Newer majors need a newer Jest.
+- `Cannot find module '@angular/core/testing'`: set `isolatedModules: true` in the spec tsconfig.
+- Locale files are `.mjs` from v13 and `.js` from v20: adjust `moduleNameMapper` or `transformIgnorePatterns`.
 - The experimental `@angular-devkit/build-angular:jest` builder is removed in v22 (guide item); projects on it move to `jest-preset-angular` or to the unit-test builder with approval.
 
 ## Vitest
 
 - The `@angular/build:unit-test` builder runs Vitest. New projects in recent majors use it; existing ones move only through the optional v22 migration or by hand with approval.
 - After moving: same test count, same coverage thresholds, CI command updated.
+- Known failures (`diagnose.mjs --search vitest`): NG0908 (add `zone.js` and `zone.js/testing` to the test polyfills), `ProxyZone` (add `zone.js/plugins/vitest-patch` to keep `fakeAsync`), NG8001/NG8004 for components declared in an NgModule (add the module files to the spec tsconfig), and "Top-level await is not available" in zoneless projects (remove `polyfills`).
 
 ## Timing changes across hops
 

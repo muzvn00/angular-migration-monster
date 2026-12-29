@@ -64,19 +64,19 @@ Follow `<skill>/checklists/preflight.md`. In short: the project is a git repo; `
 
 For each hop, read `<skill>/references/hops/v<N>-to-v<N+1>.md` and follow `<skill>/checklists/per-hop.md`. Details and edge cases: `<skill>/references/execution.md`.
 
-1. Read state; require a clean tree; stay on the migration branch.
+1. Read state; require a clean tree; stay on the migration branch. Run `node <skill>/scripts/diagnose.mjs --scan --hop <N>`: it lists failures other projects reported on this hop that match this project. Handle or rule out each one first.
 2. If the hop needs another Node or TypeScript version, propose the switch (nvm, fnm, volta). Ask before installing anything.
 3. Run the hop's update commands from the hop file, through the project's package manager. Typical form from v9 on: `npx ng update @angular/core@<N> @angular/cli@<N> --create-commits`. In Nx: `npx nx migrate <version>`, review `package.json` and `migrations.json`, install, then `npx nx migrate --run-migrations --create-commits`. Optional migrations run only with approval, one per step.
-4. Update ecosystem packages in the planned order (Material/CDK right after core, then NgRx, angular-eslint, the rest). Use each package's own `ng update` where it exists.
+4. Update ecosystem packages exactly where the plan puts them: some before the hop, some in the same command as core or Material (angular-eslint, builders and UI kits with a strict peer on the CLI or CDK, or `ng update` stops), the rest after (NgRx and others).
 5. Apply the hop's manual items. Each item in the hop file has a search hint; use it to find affected code.
 6. Commit, then run the gate: `node <skill>/scripts/verify.mjs --hop <N>`. It fails on uncommitted changes; `--only` is for fixing and never makes a hop green. See `<skill>/references/verification-gates.md`.
-7. On failure, fix and re-run, at most 3 attempts per distinct failure. Log every attempt and decision. Then stop and ask. `<skill>/references/troubleshooting.md` covers peer dependency conflicts, builder errors, TypeScript errors and fix loops.
+7. On failure, run `node <skill>/scripts/diagnose.mjs` (or `--log <file>` for the output of a failed update or install) before guessing: it matches the logs with known failures, their cause and their fix. A match is a lead to confirm, not proof. Fix and re-run, at most 3 attempts per distinct failure. Log every attempt and decision. Then stop and ask. `<skill>/references/troubleshooting.md` covers peer dependency conflicts, builder errors, TypeScript errors and fix loops.
 8. Run `node <skill>/scripts/coverage.mjs --hop <N>` and resolve every open item (done with a note, or n/a with a checkable reason).
 9. Commit, tag `migration/v<N>-green`, set the hop's status to `green` in `state.json`, tell the user the hop is green, and continue to the next hop. Rollback steps are in `<skill>/references/git-and-rollback.md`.
 
 ### Phase 4: Modernize (opt-in)
 
-Only when the user asks and the target version is green. Offer the official schematics in this order, one schematic per commit, gate after each: standalone (three modes), control flow, inject(), signal inputs, outputs, signal queries, lazy routes, cleanup migrations, then OnPush and zoneless. List what the installed version offers with `npx ng generate @angular/core: --help` before suggesting anything. Details per topic are in `<skill>/references/modernization/`. For how new code should look afterwards, point to the `angular-developer` skill instead of writing style guidance here.
+Only when the user asks and the target version is green. Offer the official schematics in this order, one schematic per commit, gate after each: standalone (three modes), control flow, inject(), signal inputs, outputs, signal queries, lazy routes, cleanup migrations, then OnPush and zoneless. List what the installed version offers with `npx ng generate @angular/core: --help` before suggesting anything. Run `diagnose.mjs --scan --modernize` first: it finds templates and modules these schematics are known to break. Details per topic are in `<skill>/references/modernization/`. For how new code should look afterwards, point to the `angular-developer` skill instead of writing style guidance here.
 
 ### Phase 5: Report
 
@@ -98,7 +98,7 @@ Run `node <skill>/scripts/report.mjs`. It writes `MIGRATION_REPORT.md` from `<sk
 - `ng update` / `nx migrate` details, optional migrations, `--name` / `--migrate-only` → `<skill>/references/execution.md`
 - What each gate checks, `gate.config.json`, coverage → `<skill>/references/verification-gates.md`
 - Branches, commits, tags, rollback, resuming → `<skill>/references/git-and-rollback.md`
-- Errors and fix loops → `<skill>/references/troubleshooting.md`
+- Errors and fix loops → `<skill>/references/troubleshooting.md`; known failures with cause and fix → `diagnose.mjs --search "<text>"` (data in `<skill>/data/known-issues.json`; do not read the file whole)
 - Per-hop facts → `<skill>/references/hops/v<N>-to-v<N+1>.md` (`v2-to-v4.md`, then `v4-to-v5.md` … `v21-to-v22.md`)
 
 **Ecosystem** (read the ones `profile.json` flags):
@@ -128,7 +128,8 @@ Run `node <skill>/scripts/report.mjs`. It writes `MIGRATION_REPORT.md` from `<sk
 | `detect.mjs` | Profiles the workspace (read-only) | `.migration/profile.json` |
 | `baseline.mjs` | Runs every check before changes | `.migration/baseline.json` |
 | `plan.mjs --to N` | Builds the hop plan from `data/` | `.migration/MIGRATION_PLAN.md`, `checklists/`, `state.json` |
-| `deps-check.mjs --to N` | Compares each dependency's peer ranges with each hop (`npm view`) | `.migration/deps-check.json` |
+| `deps-check.mjs --to N` | Compares each dependency's peer ranges with each hop (`npm view`) and says where in the hop it moves | `.migration/deps-check.json` |
+| `diagnose.mjs` | Matches failed logs, or the project before a hop (`--scan`), with known upgrade failures | nothing |
 | `verify.mjs --hop N` | Runs the gate, compares with the baseline, scans the diff | `.migration/gates/hop-N.json` |
 | `coverage.mjs --hop N` | Shows and updates the hop checklist (`--list`, `--set`) | `.migration/checklists/hop-N.json` |
 | `report.mjs` | Final report | `MIGRATION_REPORT.md` |

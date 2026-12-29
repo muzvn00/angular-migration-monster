@@ -124,6 +124,8 @@ Work through the generated checklist first (`coverage.mjs --hop 10`). These are 
 
 ## Common failures and fixes
 
+Failures reported by other projects, checked against this one: `node <skill>/scripts/diagnose.mjs --scan --hop 10`.
+
 | Symptom | Cause | Fix |
 |---|---|---|
 | `Class is using Angular features but is not decorated` | Undecorated base class | Add `@Directive()` (abstract) or `@Injectable()` |

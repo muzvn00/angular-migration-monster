@@ -33,7 +33,7 @@ node <skill>/scripts/verify.mjs --hop <N> [--base <git-ref>] [--only build,test]
 | Check | Command (default) |
 |---|---|
 | `install` | Frozen install: `npm ci`, `pnpm install --frozen-lockfile`, `yarn install --frozen-lockfile` (or `--immutable` on Yarn 2+), `bun install --frozen-lockfile` |
-| `typecheck` | `tsc --noEmit -p <tsconfig>` for every tsconfig used by build and test targets |
+| `typecheck` | `tsc --noEmit -p <tsconfig>` for every tsconfig used by build and test targets. On Angular 9 to 15 it runs after the build, because ngcc rewrites library types there |
 | `build` | `ng run <project>:build:production` (or `nx run ...`) for each project with a build target, plus its `server` target when it has one (Universal, webpack SSR); falls back to `package.json` scripts and to CLI 1.x commands |
 | `test` | `ng run <project>:test` with `--watch=false` (Karma also `--browsers=ChromeHeadless`); Jest and Vitest builders run as configured |
 | `lint` | `ng run <project>:lint` where a lint target exists |
@@ -46,7 +46,7 @@ A check with no command for the project is not run and is not counted as a failu
 
 The gate fails when any of these is true:
 
-1. A check that passed in the baseline fails now. A check that already failed in the baseline is reported as pre-existing and does not block.
+1. A check that passed in the baseline fails now. A check that already failed in the baseline may keep the failures it had, and blocks when it adds new ones: the gate compares type errors, lint errors and failing tests by file and code, and any other output by its error lines. When the two logs cannot be compared, the gate blocks until the user accepts the failure in `acceptedFailures`.
 2. A check that passed in the baseline did not run now (including SSR with no server bundle found), unless `skip` lists it with a reason the user approved.
 3. Fewer tests pass than in the baseline, fewer tests exist, or more are skipped.
 4. Total JS+CSS in `dist/` grew more than `bundleGrowthFailPercent` (default 20%).
@@ -55,6 +55,8 @@ The gate fails when any of these is true:
 7. A fleet repository (micro-frontends) has a different `@angular/core` version than this one.
 8. The installed `@angular/core` or `@angular/cli` is not on the hop's major.
 9. There are uncommitted changes outside `.migration/` (a note only with `--only`). Commit first, so the tag points at what was tested.
+10. A check fails that the baseline does not have, because a migration added its target. Run it on the last green tag before deciding.
+11. An installed package does not accept the installed Angular, TypeScript, RxJS or zone.js (`peerDependencies`), and it was not already so in the baseline. Yarn, pnpm and `--force` install such packages without stopping. When the user decides to keep one, list it in `acceptedPeers`.
 
 ## Diff scan
 
@@ -83,6 +85,8 @@ The check passes only on HTTP 200 with server-rendered markup (`ng-server-contex
 | HTTP 400 | From v22, host validation rejects the host. Configure `allowedHosts` (and `trustProxyHeaders` behind a proxy). |
 | Server did not answer | The server did not start or did not answer in time. Read `logTail` in the gate file. |
 
+Host validation rejects `localhost` too unless the app lists it. Without `ssr.host`, the check then tries once more with `localhost` allowed (`NG_ALLOWED_HOSTS`, for that test process only) and says so in the summary: rendering works, the production hosts are not tested. When the baseline rendered without this, the gate fails until `ssr.host` names a listed production host.
+
 Set `ssr.host` to the real production host name when you know it, so the check matches production.
 
 ## Configuration: gate.config.json
@@ -102,6 +106,7 @@ Optional file `.migration/gate.config.json`. Every key is optional:
   "timeoutMinutes": 30,
   "bundleGrowthFailPercent": 20,
   "ssr": { "project": "shop", "start": ["node", "dist/shop/server/server.mjs"], "port": 4999, "path": "/", "host": "shop.example.com", "readyTimeoutSeconds": 60 },
+  "acceptedPeers": [{ "name": "ng-legacy-lib", "approvedBy": "user", "reason": "abandoned, its two screens tested by hand" }],
   "fleet": [{ "name": "orders-remote", "path": "../orders" }],
   "allowedDiffPatterns": [{ "kind": "explicit-any", "pattern": "as any", "file": "src/legacy/bridge.ts", "approvedBy": "user", "reason": "typed in hop 22 cleanup" }]
 }
@@ -118,6 +123,8 @@ Commands are arrays (no shell parsing). `commands.<check>:<project>` overrides o
 3. Check `references/troubleshooting.md` and the hop file's failure table.
 4. Fix, commit, run `verify.mjs --hop N --only <check>` until that check passes, then the full gate.
 5. Log each attempt: hypothesis, change, result.
+
+Never rerun a failed test until it passes. Find out first whether the upgrade made it unstable (`troubleshooting.md`, Test failures).
 
 ## Coverage gate
 

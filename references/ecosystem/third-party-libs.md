@@ -16,10 +16,12 @@
 node <skill>/scripts/deps-check.mjs --to <major>
 ```
 
-For every dependency that is not part of Angular itself, it reads all published versions with `npm view <name>@* version peerDependencies deprecated --json` (through the project's registry configuration) and, for each target major of the plan, finds:
+For every dependency that is not part of Angular itself, it reads all published versions with `npm view` (through the project's registry configuration) and, for each target major of the plan, finds:
 
 - `currentAccepts`: whether the installed version's Angular peer range already allows that major.
 - `best`: the latest version whose peer range allows that major.
+- `move` and `version`: where in the hop the package changes, walking the hops in order: `none`, `before` (a version accepts both majors), `with` (same command as core), `material` (same command as Material/CDK), `after`, `blocked`, or `replaced` (Universal, codelyzer).
+- `needs`: other peers of that version the project does not meet yet, for example a newer Jest.
 - `openEnded`: the range has no upper bound (for example `>=14`): it allows the major on paper but was not necessarily tested with it.
 - `blockedAt`: the first major with no compatible version.
 - `deprecated`: the npm deprecation message, if any.
@@ -30,8 +32,8 @@ It writes `.migration/deps-check.json`, which `plan.mjs --force-replan` folds in
 
 | Case | Action |
 |---|---|
-| `currentAccepts` true | Nothing for this hop. |
-| `best` found | Update in this hop, after core and Material; read its changelog between the two versions. |
+| `move` is `none` | Nothing for this hop. |
+| `move` names a place | Update it there, to `version`; read its changelog between the two versions and check `needs`. |
 | Only `openEnded` matches | Treat as "unknown": update, gate, and test the screens that use it. Note it in the report. |
 | No peer on Angular | Library without Angular peers (utilities): not blocked by Angular, but check its own peers (RxJS, TypeScript). |
 | `blockedAt` = this hop | Stop and ask (below). |
@@ -39,7 +41,7 @@ It writes `.migration/deps-check.json`, which `plan.mjs --force-replan` folds in
 
 ## Order of updates
 
-Core → Material/CDK → NgRx → angular-eslint → build plugins (custom webpack, federation) → UI kits (PrimeNG, ng-bootstrap, ng-zorro and similar, each with its own `ng update` when it ships schematics) → everything else. One package or one family per commit.
+The plan sets it from `move`: packages that accept both majors, then core with its strict companions, then Material/CDK with theirs, then NgRx, build plugins, UI kits and everything else. One package or one family per commit. A UI kit can change place between hops: PrimeNG has a strict CDK peer from v18.
 
 ## No compatible version
 
@@ -57,7 +59,7 @@ The plan stops at the hop where a package is blocked. Options to put to the user
 
 ## patch-package and forks
 
-Patches in `patches/` are tied to exact versions. When a patched package is updated, the patch may fail to apply or become unnecessary. Check each one at the hop where its package moves; ask before deleting a patch.
+Patches in `patches/` are tied to exact versions. When a patched package is updated, the patch may fail to apply or become unnecessary. The plan names each patch at the hop where its package moves (patch-package, pnpm `patchedDependencies`, Yarn `patch:`). Left in place it stops the install in the middle of `ng update`. Move it out first, in its own commit, and check after the update whether the new version still needs it; ask before dropping one for good.
 
 ## Sources
 

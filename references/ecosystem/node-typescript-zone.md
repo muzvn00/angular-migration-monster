@@ -19,6 +19,7 @@ Each hop file's Requirements table is generated from angular.dev/reference/versi
 
 - `ng update @angular/core` moves TypeScript within the supported range. Never install `typescript@latest`.
 - TypeScript minors add errors. Each hop's TypeScript errors are fixed in code; `skipLibCheck`, `noImplicitAny: false` or similar relaxations are exceptions.
+- TypeScript 6 (v22) changes defaults: `types` is empty, so name `jasmine`, `jest` or `node`; `rootDir` is the folder of the tsconfig; side-effect imports are checked; `strict` is on. It deprecates `baseUrl`, `moduleResolution: node`, `target: es5`, `downlevelIteration`, `outFile` and the AMD, UMD and SystemJS modules (TS5101, TS5107). Fix the options. `"ignoreDeprecations": "6.0"` only delays it to TypeScript 7 and is an exception that needs approval.
 - `tsconfig` changes made by migrations (`target`, `module`, `moduleResolution: bundler` in v20, `lib`) are reviewed: they can change emitted code.
 
 ## zone.js
@@ -31,6 +32,7 @@ Each hop file's Requirements table is generated from angular.dev/reference/versi
 ## Sources
 
 - https://angular.dev/reference/versions
+- https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/
 - https://registry.npmjs.org/@angular%2Fcore
 - https://registry.npmjs.org/@angular%2Fcompiler-cli
 - https://nodejs.org/en/about/previous-releases

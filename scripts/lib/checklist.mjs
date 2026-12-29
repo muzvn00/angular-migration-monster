@@ -37,9 +37,11 @@ export function projectItems(hop, profile) {
 
   add('node-typescript', `Node and TypeScript satisfy the v${to} ranges in this hop file (node: ${hop.generated.requirements.node}; typescript: ${hop.generated.requirements.typescript}).`, 'version gate');
   add('angular-packages-aligned', `Every @angular/* package (except Material/CDK, which follow their own command) is on ${to}.x and the lockfile is committed.`, 'mixed majors break the compiler');
-  if (eco.material || eco.cdk) add('material', `@angular/material and @angular/cdk updated with \`ng update @angular/material@${to}\` and the Material gate (theme build, visual spot check) passes.`, 'Material tracks Angular majors');
-  if (eco.ngrx?.length) add('ngrx', `@ngrx/* moved to ${to}.x with \`ng update @ngrx/store@${to}\` once that major is published; if it is not published yet, stop and ask.`, 'NgRx majors track Angular majors');
-  if (eco.lint?.angularEslint?.length && to >= 12) add('angular-eslint', `@angular-eslint/* moved to ${to}.x with \`ng update @angular-eslint/schematics@${to}\`.`, 'angular-eslint tracks Angular majors');
+  add('known-problems', `\`diagnose.mjs --scan --hop ${to}\` was run before the update, and every problem it lists is handled or ruled out.`, 'failures other projects reported on this hop');
+  const isNx = profile.workspace?.type === 'nx';
+  if (eco.material || eco.cdk) add('material', `@angular/material and @angular/cdk ${isNx ? `at ${to}.x in package.json before the install, their migrations run,` : `updated with \`ng update ${eco.material ? '@angular/material' : '@angular/cdk'}@${to}\``} and the Material gate (theme build, visual spot check) passes.`, 'Material tracks Angular majors');
+  if (eco.ngrx?.length) add('ngrx', `@ngrx/* moved to ${to}.x ${isNx ? 'in the same `nx migrate` as core' : `with \`ng update @ngrx/store@${to}\`, where the plan puts it: after core and Material, or in the core command`}; if that major is not published yet, stop and ask.`, 'NgRx majors track Angular majors');
+  if (eco.lint?.angularEslint?.length && to >= 12) add('angular-eslint', `angular-eslint moved to ${to}.x in the same \`${isNx ? 'nx migrate' : 'ng update'}\` command as core.`, 'angular-eslint tracks Angular majors');
   if (eco.nx?.nx || profile?.workspace?.nx) add('nx', `Nx moved to a version whose matrix row supports Angular ${to} (see this hop file) via nx migrate; migrations.json reviewed and run.`, 'Nx pins Angular ranges');
   if (to === 9) add('ivy-ngcc', 'Ivy enabled; ngcc runs (postinstall or CLI) and all third-party libraries compile under Ivy.', 'View Engine to Ivy');
   if (to === 13 && (profile?.workspace?.publishableLibs || []).length) add('partial-compilation', 'Publishable libraries build with "compilationMode": "partial" (CLI migration update-libraries-v13) and consumers build against the output.', 'View Engine libraries are gone from v13');

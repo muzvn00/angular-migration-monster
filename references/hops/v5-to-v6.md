@@ -106,6 +106,8 @@ Work through the generated checklist first (`coverage.mjs --hop 6`). These are t
 
 ## Common failures and fixes
 
+Failures reported by other projects, checked against this one: `node <skill>/scripts/diagnose.mjs --scan --hop 6`.
+
 | Symptom | Cause | Fix |
 |---|---|---|
 | `Property 'map' does not exist on type 'Observable'` | Patched operators were removed | Use `pipe(map(...))` |

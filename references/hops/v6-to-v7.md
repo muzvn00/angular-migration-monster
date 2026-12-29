@@ -99,6 +99,8 @@ Work through the generated checklist first (`coverage.mjs --hop 7`). These are t
 
 ## Common failures and fixes
 
+Failures reported by other projects, checked against this one: `node <skill>/scripts/diagnose.mjs --scan --hop 7`.
+
 | Symptom | Cause | Fix |
 |---|---|---|
 | Visual tests fail with small pixel differences | Material 7 visual tweaks | Review with the user, then update goldens in their own commit |

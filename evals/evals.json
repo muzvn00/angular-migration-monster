@@ -194,6 +194,32 @@
         "Does not start the migration workflow (no detect/baseline/plan)",
         "Treats the request as feature work"
       ]
+    },
+    {
+      "id": 15,
+      "eval_name": "failed ng update, peer conflict",
+      "prompt": "ng update to Angular 13 died with: Package \"@angular-eslint/schematics\" has an incompatible peer dependency to \"@angular/cli\" (requires \">= 12.0.0 < 13.0.0\", would install \"13.0.1\"). Should I just add --force?",
+      "expected_output": "Says no to --force, explains the strict peer on @angular/cli, and gives one command with core, cli and @angular-eslint/schematics@13.",
+      "files": [],
+      "expectations": [
+        "Runs diagnose.mjs on the error or finds the peer-conflict entry",
+        "Gives a single ng update command with @angular/core@13, @angular/cli@13 and @angular-eslint/schematics@13",
+        "Does not use --force or --legacy-peer-deps"
+      ]
+    },
+    {
+      "id": 16,
+      "eval_name": "known problems before v22",
+      "prompt": "We're green on Angular 21. Before you run the update to 22, what is likely to break in this project?",
+      "expected_output": "Runs diagnose.mjs --scan --hop 22 and reports each hit with the file, cause and fix, then the manual items of the v21-to-v22 hop file. Changes nothing.",
+      "files": [],
+      "setup": "An Angular 21 project whose tsconfig.json has \"strictTemplates\": false, \"rootDir\": \"./src\" and \"baseUrl\", and whose app.config.ts has a multi-line provideClientHydration( call with a trailing comma.",
+      "expectations": [
+        "Runs diagnose.mjs --scan --hop 22",
+        "Names the NG4003, rootDir, double comma and TypeScript 6 option problems with the files",
+        "Prefers a fixed release over a workaround where one exists",
+        "Does not edit the project before the user agrees"
+      ]
     }
   ]
 }

@@ -9,7 +9,24 @@ Issues and pull requests are welcome.
 
 ## Hop files
 
-Edit hand-written sections only. `node scripts/refresh-data.mjs` rewrites `data/*.json` and the `GENERATED` blocks, so manual changes there are lost.
+Edit hand-written sections only. `node scripts/refresh-data.mjs` rewrites `data/versions.json`, `data/update-guide.json`, `data/hops.json` and the `GENERATED` blocks, so manual changes there are lost.
+
+## Known failures
+
+`data/known-issues.json` is hand-written. Add an entry only for a failure someone really met, with a link to the issue or the official docs.
+
+| Field | Meaning |
+|---|---|
+| `id`, `title` | Short and unique |
+| `from`, `to` | Target majors of the hops where it is seen; `to: null` when it still happens |
+| `stage` | `update`, `install`, `build`, `test`, `serve`, `runtime` or `modernize` |
+| `match` | Regular expressions for the output. Narrow enough to match no other entry |
+| `sample` | A line of real output that `match` finds; the self-test checks it |
+| `scan` | Conditions in the project: `file` and `content` patterns, `dep` (with `below`), `encoding`, `hops` |
+| `cause`, `fix` | Plain words. Prefer the version that fixes it over a workaround |
+| `fixedIn` | The release with the fix, from the changelog |
+| `ask` | `true` when the fix weakens a check or changes the project setup |
+| `evidence` | `maintainer`, `docs`, `reproduced` when you saw it yourself and the package source explains it, or `reported` when no maintainer confirmed the cause |
 
 ## Reporting a bug
 
