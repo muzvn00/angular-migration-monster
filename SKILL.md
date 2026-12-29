@@ -1,6 +1,8 @@
 ---
 name: angular-migration-monster
 description: Upgrades and migrates Angular projects safely, one major version at a time, from AngularJS 1.x or any Angular 2+ version to any newer version. Detects the workspace (Angular CLI, Nx, libraries, micro-frontends, SSR, Material, NgRx), plans every hop, runs ng update or nx migrate with the official schematics, gates each hop on build, tests, lint and SSR checks against a recorded baseline, and keeps resumable state in .migration/. Use when the user wants to upgrade, update or migrate Angular, run "ng update", jump versions (for example "Angular 12 to 22"), move AngularJS to Angular, upgrade an Nx Angular workspace or Angular Material, or apply the official standalone, signals, control flow, inject() or zoneless migrations to an existing app. Not for writing new Angular features or components; use the angular-developer skill for that.
+license: MIT
+compatibility: Works in any agent that supports Agent Skills and can run shell commands. Needs git, Node.js 16 or newer, access to the npm registry, and write access to the project including its .git folder.
 ---
 
 # Angular Migration Monster
@@ -27,6 +29,13 @@ Moves an existing Angular codebase from its current version to a target version,
 8. **Dedicated branch, one commit per step, a tag per green hop** (`migration/v17-green`), so any hop can be rolled back.
 9. **Stop and ask** on: a dirty tree; a package with no version compatible with the next hop; a gate still failing after 3 fix attempts on the same failure; any change to a library's public API; any risk of behavior change (SSR falling back to client rendering, change-detection timing, router behavior, default changes such as OnPush or strict templates in v22).
 10. **Never trust memory for version facts.** Read `<skill>/references/hops/v<N>-to-v<N+1>.md` and `<skill>/data/*.json`. When the Angular CLI MCP server is available, confirm details with its `search_documentation` tool. Items marked `UNVERIFIED:` in this skill are never applied without checking them first.
+
+## In any agent
+
+- **Permissions.** Installs need the network, and commits, branches and tags write to `.git`. Some agents block both by default (the Codex sandbox does). Ask the user for that access in Phase 0. A blocked command is not a migration failure, and never a reason to skip a commit, a tag or a check.
+- **Long commands.** Installs, `baseline.mjs` and `verify.mjs` can run for many minutes. Use the longest timeout your agent allows, or run them in the background and wait for the exit code. A run that was cut off is neither a pass nor a failure: run it again.
+- **Questions.** Where this skill says to stop and ask, ask in the chat and end the turn. If nobody can answer (CI, a cloud agent), stop after the plan and report it.
+- **No shell.** Without a way to run commands, only explain the steps. Never fill in results.
 
 ## Workflow
 

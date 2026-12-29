@@ -16,19 +16,27 @@ An agent skill for AngularJS 1.x and Angular 2+ projects, using official tools, 
 
 ## Install
 
-Claude Code, personal skill:
+It works in any agent that supports [Agent Skills](https://agentskills.io). With the `skills` CLI (Node 22.20+), which asks which agents you use:
+
+```
+npx skills add muzvn00/angular-migration-monster -g
+```
+
+Or clone it into your agent's personal skills folder:
+
+| Agent | Folder |
+|---|---|
+| Claude Code | `~/.claude/skills/` |
+| Codex, Cursor, GitHub Copilot, VS Code, Gemini CLI, OpenCode, Devin / Windsurf | `~/.agents/skills/` |
 
 ```
 git clone https://github.com/muzvn00/angular-migration-monster ~/.claude/skills/angular-migration-monster
+git clone https://github.com/muzvn00/angular-migration-monster ~/.agents/skills/angular-migration-monster
 ```
 
-or copy this folder to `~/.claude/skills/angular-migration-monster/` (project-level: `.claude/skills/angular-migration-monster/` in the repository).
+Prefer the personal folder over the project's own: the skill ships small sample apps that Nx and Jest pick up as yours inside a repository.
 
-With the `skills` CLI:
-
-```
-npx skills add muzvn00/angular-migration-monster
-```
+The agent needs network access and write access to `.git`. Codex blocks both by default and asks you first.
 
 Then ask, for example: "Upgrade this project from Angular 15 to 22" or "We're on AngularJS 1.8 with a hybrid app on Angular 8, plan the migration".
 
@@ -150,6 +158,7 @@ data/                    versions.json, update-guide.json, hops.json (generated)
 scripts/                 detect, baseline, plan, deps-check, diagnose, verify, coverage, report, refresh-data, selftest
 evals/                   evals.json and static fixtures
 assets/                  logo files
+agents/                  name and icon for the ChatGPT and Codex app
 ```
 
 </details>

@@ -97,7 +97,8 @@ export function stripJsonComments(s) {
 
 const DEFAULT_IGNORES = new Set(['node_modules', '.git', 'dist', 'tmp', 'out-tsc', '.angular', '.nx', 'coverage', '.migration', 'bower_components', '.cache', '.next', 'build']);
 
-/** Recursively lists files under `dir` whose extension is in `exts` (for example ['.ts','.html']). */
+/** Recursively lists files under `dir` whose extension is in `exts` (for example ['.ts','.html']).
+ *  Skips agent skills installed in the project (folders with a SKILL.md): this one ships sample Angular apps. */
 export function walk(dir, exts, { ignore = DEFAULT_IGNORES, limit = 200000 } = {}) {
   const out = [];
   const stack = [dir];
@@ -105,6 +106,7 @@ export function walk(dir, exts, { ignore = DEFAULT_IGNORES, limit = 200000 } = {
     const d = stack.pop();
     let entries;
     try { entries = fs.readdirSync(d, { withFileTypes: true }); } catch { continue; }
+    if (d !== dir && entries.some((e) => e.name === 'SKILL.md')) continue;
     for (const e of entries) {
       if (ignore.has(e.name)) continue;
       const p = path.join(d, e.name);

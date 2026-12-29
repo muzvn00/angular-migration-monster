@@ -1,0 +1,7 @@
+interface:
+  display_name: "Angular Migration Monster"
+  short_description: "Upgrade Angular one major at a time, with a check after every step"
+  icon_small: "./assets/logo.svg"
+  icon_large: "./assets/logo.svg"
+  brand_color: "#E8173E"
+  default_prompt: "Plan the upgrade of this Angular project to the latest version."
